@@ -136,6 +136,28 @@ PRODUCTS = [
 
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 
+# Cut-out photos (no background) used by the floating carousel and colorway section
+for _p in PRODUCTS:
+    _p["cutout"] = "cutouts/" + _p["image"].rsplit(".", 1)[0] + ".webp"
+
+# Floating carousel order
+LINEUP = ["dreams-dont-die-tee", "vigilante-set-heather-grey", "distressed-beanie-red", "vigilante-set-blackout",
+          "distressed-beanie-pink", "vigi-university-tee", "distressed-beanie-black", "distressed-beanie-charcoal"]
+
+# Colorway section: background, giant-word and text colors for each colorway
+COLORWAYS = [
+    ("beanie", "BEANIES", [
+        ("distressed-beanie-black", {"word": "BLACK", "bg": "#141414", "word_color": "#262626", "fg": "#FFFFFF"}),
+        ("distressed-beanie-red", {"word": "RED", "bg": "#E3242B", "word_color": "#F04C52", "fg": "#FFFFFF"}),
+        ("distressed-beanie-pink", {"word": "PINK", "bg": "#F48FB1", "word_color": "#F8AECA", "fg": "#111111"}),
+        ("distressed-beanie-charcoal", {"word": "CHARCOAL", "bg": "#4B4E52", "word_color": "#5C5F63", "fg": "#FFFFFF"}),
+    ]),
+    ("set", "SWEATSUITS", [
+        ("vigilante-set-blackout", {"word": "BLACKOUT", "bg": "#121212", "word_color": "#222222", "fg": "#FFFFFF"}),
+        ("vigilante-set-heather-grey", {"word": "HEATHER", "bg": "#CDCDCB", "word_color": "#DDDDDB", "fg": "#111111"}),
+    ]),
+]
+
 
 @app.template_filter("money")
 def money(value):
@@ -149,7 +171,11 @@ def index():
     best = [BY_SLUG[s] for s in ("dreams-dont-die-tee", "vigilante-set-blackout",
                                  "distressed-beanie-black", "vigi-university-tee")]
     new = [p for p in PRODUCTS if p["badge"] == "New"]
-    return render_template("index.html", best=best, new=new, total=len(PRODUCTS))
+    lineup = [BY_SLUG[s] for s in LINEUP]
+    colorways = [{"key": key, "label": label, "items": [dict(BY_SLUG[slug], **look) for slug, look in items]}
+                 for key, label, items in COLORWAYS]
+    return render_template("index.html", best=best, new=new, total=len(PRODUCTS),
+                           lineup=lineup, colorways=colorways)
 
 
 @app.route("/shop")

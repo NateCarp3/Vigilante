@@ -1,42 +1,74 @@
 {% extends "base.html" %}
 {% block title %}Vigilante — Catch the drop{% endblock %}
 {% block head %}
-  <script>document.documentElement.classList.add('intro-on');</script>
   <link rel="preload" href="{{ url_for('static', filename='images/logos/mascot.svg') }}" as="fetch" crossorigin>
 {% endblock %}
 
+{# ---- Intro: first section of the homepage, sits above the header ---- #}
 {% block body_start %}
-<div id="intro" class="intro" role="dialog" aria-modal="true" aria-label="Welcome to Vigilante"
-     data-svg="{{ url_for('static', filename='images/logos/mascot.svg') }}">
-  <img class="intro-fallback" src="{{ url_for('static', filename='images/logos/logo-mascot-black.png') }}" alt="Vigilante">
+<section id="intro" class="intro" aria-label="Vigilante — Dreams don't die"
+         data-svg="{{ url_for('static', filename='images/logos/mascot.svg') }}">
+  <img class="intro-fallback" src="{{ url_for('static', filename='images/logos/logo-mascot-black.png') }}" alt="Vigilante mascot logo">
   <canvas class="intro-canvas" aria-hidden="true"></canvas>
-  <button type="button" class="intro-skip" data-intro-enter>SKIP</button>
+  <a href="#store" class="intro-skip">SKIP INTRO</a>
   <div class="intro-ui">
-    <p class="intro-tag">DREAMS DON'T DIE.</p>
-    <button type="button" class="btn btn-dark intro-enter" data-intro-enter>ENTER THE DROP</button>
+    <h1 class="intro-tag">DREAMS DON'T DIE.</h1>
+    <div class="btn-row intro-buttons">
+      <a href="#lineup" class="btn btn-dark intro-enter">SHOP THE DROP</a>
+      <a href="{{ url_for('shop') }}" class="btn">SHOP ALL</a>
+    </div>
   </div>
-</div>
+  <a href="#store" class="intro-scroll" aria-label="Scroll to the store">
+    <span>SCROLL</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+  </a>
+</section>
+<div id="store"></div>
 {% endblock %}
 
 {% block scripts %}
   <script src="{{ url_for('intro_js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/showroom.js') }}" defer></script>
 {% endblock %}
 
 {% block content %}
-<section class="wrap hero">
-  <div class="hero-card">
-    <div class="hero-logo">
-      <img src="{{ url_for('static', filename='images/logos/logo-mascot-black.png') }}" alt="Vigilante mascot logo">
-    </div>
-    <div class="hero-copy">
-      <h1 class="hero-title">CATCH THE DROP BEFORE IT RUNS.</h1>
-      <p class="hero-sub">Tees, sets and beanies — new colorways out now.</p>
-      <div class="btn-row">
-        <a href="#new" class="btn btn-dark">SHOP NEW</a>
-        <a href="{{ url_for('shop') }}" class="btn">SHOP ALL</a>
+
+{# ---- Floating carousel ---- #}
+<section id="lineup" class="lineup" data-lineup aria-roledescription="carousel" aria-label="The lineup">
+  <div class="wrap lineup-head">
+    <h2 class="display">THE LINEUP</h2>
+    <a href="{{ url_for('shop') }}" class="section-link">SHOP ALL [{{ total }}] →</a>
+  </div>
+  <div class="lineup-stage" data-lineup-stage>
+    {% for p in lineup %}
+    <button type="button" class="lineup-item" data-i="{{ loop.index0 }}" aria-label="{{ p.name }} {{ p.color }}">
+      <span class="lineup-float" style="animation-delay: -{{ loop.index0 * 0.7 }}s">
+        <img src="{{ url_for('static', filename='images/' ~ p.cutout) }}" alt="" {% if loop.index0 > 3 %}loading="lazy"{% endif %}>
+      </span>
+      <span class="lineup-shadow" aria-hidden="true"></span>
+    </button>
+    {% endfor %}
+  </div>
+  <div class="wrap lineup-bar">
+    <div class="lineup-info">
+      <span class="lineup-num"><span data-lineup-num>01</span><small> / {{ '%02d' % lineup|length }}</small></span>
+      <div class="lineup-text" aria-live="polite">
+        <span class="lineup-kind" data-lineup-kind></span>
+        <span class="lineup-name" data-lineup-name></span>
+        <span class="lineup-price" data-lineup-price></span>
       </div>
     </div>
+    <div class="lineup-controls">
+      <button type="button" class="round-btn" data-lineup-prev aria-label="Previous product"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="round-btn" data-lineup-next aria-label="Next product"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <a href="#" class="btn btn-dark lineup-view" data-lineup-link>VIEW PRODUCT</a>
+    </div>
   </div>
+  <script type="application/json" data-lineup-details>[
+    {%- for p in lineup -%}
+    {"kind": {{ p.type | default(p.category) | upper | tojson }}, "name": {{ (p.name | upper ~ ' “' ~ p.color | upper ~ '”') | tojson }}, "price": {{ (('From ' ~ (p.options | map(attribute='price') | min | money) ~ ' · Full set ' ~ (p.price | money)) if p.options else (p.price | money)) | tojson }}, "url": {{ url_for('product', slug=p.slug) | tojson }}}{{ ',' if not loop.last }}
+    {%- endfor -%}
+  ]</script>
 </section>
 
 <section id="new" class="wrap section">
@@ -64,6 +96,81 @@
       <span class="feature-title">VIGI UNIVERSITY →</span>
     </a>
   </div>
+</section>
+
+{# ---- Colorway section ---- #}
+{% set first = colorways[0]['items'][1] %}
+<section class="colorway" data-colorway aria-label="Shop by colorway"
+         style="--cw-bg: {{ first.bg }}; --cw-fg: {{ first.fg }}; --cw-word: {{ first.word_color }};">
+  <div class="wrap cw-top">
+    <h2 class="cw-title">PICK YOUR COLOR</h2>
+    <div class="cw-tabs" role="group" aria-label="Product">
+      {% for g in colorways %}
+      <button type="button" class="cw-tab{% if loop.first %} on{% endif %}" data-cw-group="{{ g.key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ g.label }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    {% for g in colorways %}
+      {% for c in g['items'] %}
+      <span class="cw-word" data-g="{{ g.key }}" data-i="{{ loop.index0 }}" aria-hidden="true">{{ c.word }}</span>
+      {% endfor %}
+      {% for c in g['items'] %}
+      <div class="cw-shot" data-g="{{ g.key }}" data-i="{{ loop.index0 }}">
+        <div class="cw-float"><img src="{{ url_for('static', filename='images/' ~ c.cutout) }}" alt="{{ c.name }} in {{ c.color }}" loading="lazy"></div>
+      </div>
+      {% endfor %}
+    {% endfor %}
+    <span class="cw-shadow" aria-hidden="true"></span>
+  </div>
+
+  <div class="wrap cw-bar">
+    <div class="cw-infos">
+    {% for g in colorways %}
+      {% for c in g['items'] %}
+      <div class="cw-info" data-g="{{ g.key }}" data-i="{{ loop.index0 }}">
+        <span class="cw-product">{{ c.name | upper }}</span>
+        <span class="cw-color">{{ c.color | upper }}</span>
+        <span class="cw-price">{% if c.options %}Full set {{ c.price | money }} · Hoodie {{ c.options[1].price | money }} · Pants {{ c.options[2].price | money }}{% else %}{{ c.price | money }}{% endif %}</span>
+      </div>
+      {% endfor %}
+    {% endfor %}
+    </div>
+
+    <div class="cw-picker">
+      {% for g in colorways %}
+      <div class="cw-swatches" role="group" aria-label="{{ g.label | title }} colors" data-g="{{ g.key }}">
+        {% for c in g['items'] %}
+        <button type="button" class="cw-swatch" data-i="{{ loop.index0 }}" aria-label="{{ c.color }}" style="background: {{ c.bg }};"></button>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <span class="cw-count" data-cw-count>01 / 04</span>
+    </div>
+
+    <div class="cw-actions">
+      <button type="button" class="round-btn" data-cw-prev aria-label="Previous color"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="round-btn" data-cw-next aria-label="Next color"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      {% for g in colorways %}
+        {% for c in g['items'] %}
+          {% if c.sizes|length == 1 %}
+          <button type="button" class="btn cw-add" data-g="{{ g.key }}" data-i="{{ loop.index0 }}"
+            data-add-to-cart data-id="{{ c.slug }}" data-name="{{ c.name|upper }} “{{ c.color|upper }}”"
+            data-price="{{ c.price if c.price is not none else '' }}" data-size="{{ c.sizes[0] }}"
+            data-img="{{ url_for('static', filename='images/' ~ c.image) }}">ADD TO CART</button>
+          {% else %}
+          <a class="btn cw-add" data-g="{{ g.key }}" data-i="{{ loop.index0 }}" href="{{ url_for('product', slug=c.slug) }}">CHOOSE SIZE</a>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+  <script type="application/json" data-cw-colors>{
+    {%- for g in colorways -%}
+    {{ g.key | tojson }}: [{% for c in g['items'] %}{"bg": {{ c.bg | tojson }}, "fg": {{ c.fg | tojson }}, "word": {{ c.word_color | tojson }}}{{ ',' if not loop.last }}{% endfor %}]{{ ',' if not loop.last }}
+    {%- endfor -%}
+  }</script>
 </section>
 
 <section id="best" class="wrap section">

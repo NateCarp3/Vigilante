@@ -11,31 +11,13 @@ const root = document.getElementById('intro');
 if (root) start();
 
 function start() {
-  const html = document.documentElement;
   const canvas = root.querySelector('.intro-canvas');
   const fallback = root.querySelector('.intro-fallback');
-  const enterBtns = root.querySelectorAll('[data-intro-enter]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let renderer, raf = 0, exiting = false, exitStart = 0, ready = false;
-
+  let renderer, raf = 0, ready = false, visible = true;
   const showUI = () => root.classList.add('intro-ready');
-  const finish = () => {
-    cancelAnimationFrame(raf);
-    root.remove();
-    html.classList.remove('intro-on');
-    if (renderer) { renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); }
-    const main = document.getElementById('MainContent');
-    if (main) main.focus({ preventScroll: true });
-  };
-  const exit = () => {
-    if (exiting) return;
-    exiting = true; exitStart = performance.now();
-    root.classList.add('intro-leaving');
-    setTimeout(finish, reduced || !ready ? 350 : 900);
-  };
-  enterBtns.forEach((b) => b.addEventListener('click', exit));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !exiting) exit(); });
-  setTimeout(() => { const b = root.querySelector('.intro-enter'); b && b.focus({ preventScroll: true }); }, 50);
+  // scroll progress through the intro section: 0 at top, 1 once it has scrolled away
+  const progress = () => Math.min(1, Math.max(0, window.scrollY / Math.max(1, root.offsetHeight)));
 
   const useFallback = () => { canvas.hidden = true; fallback.hidden = false; root.classList.add('intro-flat'); showUI(); };
 
@@ -123,6 +105,11 @@ function start() {
     loop();
   }, undefined, useFallback);
 
+  // only draw while the intro is on screen
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0 }).observe(root);
+  }
+
   window.addEventListener('resize', () => { if (ready) fit(); });
 
   // follow the pointer / finger
@@ -132,11 +119,11 @@ function start() {
   window.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) onMove(t.clientX, t.clientY); }, { passive: true });
 
   const easeOutBack = (t) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
-  const easeInCubic = (t) => t * t * t;
-  const t0 = performance.now();
+    const t0 = performance.now();
 
   function loop() {
     raf = requestAnimationFrame(loop);
+    if (!visible) return;
     const now = performance.now();
     const t = (now - t0) / 1000;
     const baseY = pivot.userData.baseY || 0;
@@ -149,15 +136,16 @@ function start() {
       zoom = 0.35 + 0.65 * easeOutBack(intro);
       lift = Math.sin(t * 1.6) * 14;                       // idle float
     }
-    if (exiting && !reduced) {
-      const e = Math.min((now - exitStart) / 800, 1);
-      spin -= easeInCubic(e) * Math.PI * 2;
-      zoom *= 1 + easeInCubic(e) * 3.5;
+    const sp = progress();
+    if (!reduced) {
+      spin += sp * Math.PI * 1.2;      // turns away as you scroll
+      zoom *= 1 - sp * 0.35;
+      lift += sp * 220;               // drifts up
     }
     pivot.scale.setScalar((pivot.userData.base || 1) * zoom);
     pivot.position.y = baseY + lift;
     pivot.rotation.set(cur.x + (reduced ? 0 : Math.sin(t * 0.9) * 0.04), cur.y + spin + (reduced ? 0 : Math.sin(t * 0.7) * 0.12), 0);
-    shadow.material.opacity = Math.max(0, 1 - lift / 60) * (exiting ? 0.3 : 1);
+    shadow.material.opacity = Math.max(0, 1 - Math.abs(lift) / 60) * (1 - sp);
     renderer.render(scene, camera);
   }
 }
