@@ -1,5 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Vigilante — Catch the drop{% endblock %}
+{% block head %}
+  <script>document.documentElement.classList.add('intro-on');</script>
+  <link rel="preload" href="{{ url_for('static', filename='images/logos/mascot.svg') }}" as="fetch" crossorigin>
+{% endblock %}
+
+{% block body_start %}
+<div id="intro" class="intro" role="dialog" aria-modal="true" aria-label="Welcome to Vigilante"
+     data-svg="{{ url_for('static', filename='images/logos/mascot.svg') }}">
+  <img class="intro-fallback" src="{{ url_for('static', filename='images/logos/logo-mascot-black.png') }}" alt="Vigilante">
+  <canvas class="intro-canvas" aria-hidden="true"></canvas>
+  <button type="button" class="intro-skip" data-intro-enter>SKIP</button>
+  <div class="intro-ui">
+    <p class="intro-tag">DREAMS DON'T DIE.</p>
+    <button type="button" class="btn btn-dark intro-enter" data-intro-enter>ENTER THE DROP</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('intro_js') }}" defer></script>
+{% endblock %}
+
 {% block content %}
 <section class="wrap hero">
   <div class="hero-card">

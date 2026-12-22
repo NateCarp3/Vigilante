@@ -8,8 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
+  {% block body_start %}{% endblock %}
   <div class="announce">NEW DROP OUT NOW · FREE SHIPPING ON ORDERS OVER $60 · BUY NOW, PAY LATER</div>
 
   <header class="site-header">
@@ -35,7 +37,7 @@
     </nav>
   </header>
 
-  <main>{% block content %}{% endblock %}</main>
+  <main id="MainContent" tabindex="-1">{% block content %}{% endblock %}</main>
 
   <section class="newsletter">
     <div class="wrap newsletter-row">
@@ -84,5 +86,6 @@
   </div>
 
   <script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

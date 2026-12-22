@@ -1,7 +1,7 @@
 import os
 
 import stripe
-from flask import Flask, render_template, abort, request, jsonify, url_for
+from flask import Flask, render_template, abort, request, jsonify, url_for, send_from_directory
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
@@ -238,6 +238,19 @@ def create_checkout_session():
         app.logger.error("Stripe error: %s", e)
         return jsonify(error="Checkout is having trouble right now. Please try again."), 502
     return jsonify(url=session.url)
+
+
+@app.route("/intro.js")
+def intro_js():
+    """The 3D intro script. Sends the pre-compressed copy (about 4x smaller) when the browser accepts it."""
+    js_dir = app.static_folder + "/js"
+    if "gzip" in request.headers.get("Accept-Encoding", ""):
+        resp = send_from_directory(js_dir, "intro.js.gz", mimetype="application/javascript", max_age=86400)
+        resp.headers["Content-Encoding"] = "gzip"
+        resp.headers["Vary"] = "Accept-Encoding"
+    else:
+        resp = send_from_directory(js_dir, "intro.js", mimetype="application/javascript", max_age=86400)
+    return resp
 
 
 @app.route("/order/success")

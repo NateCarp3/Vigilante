@@ -1,0 +1,12 @@
+{
+  "name": "vigilante-intro",
+  "private": true,
+  "description": "Source for static/js/intro.js (the 3D logo intro). Run `npm install` then `npm run build` after editing intro.js.",
+  "scripts": {
+    "build": "esbuild intro.js --bundle --minify --format=iife --target=es2019 --outfile=../static/js/intro.js && gzip -9 -k -f ../static/js/intro.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.188.0"
+  }
+}
