@@ -417,7 +417,7 @@ def _file_version(path):
 def asset_versions():
     js = app.static_folder + "/js/"
     return {"intro_version": _file_version(js + "intro.js"), "asset_v": _file_version(js + "showroom.js"),
-            "fibers_v": _file_version(js + "ghost-fibers.js")}
+            "fibers_v": _file_version(js + "ghost-fibers.js"), "wire_v": _file_version(js + "wire.js")}
 
 
 @app.route("/intro.js")

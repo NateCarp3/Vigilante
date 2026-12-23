@@ -1,3 +1,4 @@
+<div class="card-wrap">
 <div class="card">
   <a href="{{ url_for('product', slug=p.slug) }}" class="card-img">
     <img src="{{ url_for('static', filename='images/' ~ p.image) }}" alt="{{ p.alt }}" loading="lazy">
@@ -19,4 +20,5 @@
       {{ 'ADD TO CART' if p.sizes|length == 1 else 'CHOOSE SIZE' }}
     </button>
   </div>
+</div>
 </div>
