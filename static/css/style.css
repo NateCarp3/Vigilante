@@ -320,6 +320,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .cine-progress .cine-dashes { gap: 8px; }
   .cine-dash { height: 28px; }
 }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .cine-header { left: 32px; right: 32px; }
+  #cine-1 .cine-title { margin-left: 32px; }
+  #cine-1 .cine-desc:first-child { margin-left: 32px; width: calc(36vw - 40px); }
+  #cine-1 .cine-desc:last-child { left: calc(36vw + 16px); width: calc(36vw - 40px); }
+  #cine-2 .cine-title { margin-left: 32px; }
+  #cine-2 .cine-desc { margin-left: 32px; width: calc(60vw - 40px); }
+  #cine-3, #cine-4 { left: 32px; width: calc(70vw - 40px); max-width: none; }
+  .cine-image { left: 32px; width: 26vw; }
+  .cine-slide { bottom: 9%; }
+  .cine-desc { font-size: 15px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cine-title .char, .cine-desc, .cine-actions, .cine-image, .cine-image img { transition-duration: .2s; transition-delay: 0s !important; filter: none; }
 }

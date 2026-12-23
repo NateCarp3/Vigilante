@@ -264,12 +264,13 @@ function start() {
     // camera orbits 360° around the mascot as you scroll
     const phi = cur * Math.PI * 2;
     const y = 0.3 + Math.sin(cur * Math.PI) * 0.7;
-    const radius = (mobile() ? 6.4 : 5.0) - Math.sin(cur * Math.PI) * 0.5;
+    const mid = !mobile() && sizes.w < 1100;
+    const radius = (mobile() ? 6.4 : mid ? 5.9 : 5.0) - Math.sin(cur * Math.PI) * 0.5;
     target.set(radius * Math.sin(phi), y, radius * Math.cos(phi));
     camera.position.lerp(target, reduced ? 1 : 0.06);
     // first screen: frame the mascot to the right so the headline has room on the left
     const ease = (Math.cos(Math.min(1, cur / 0.28) * Math.PI) + 1) * 0.5;
-    lookAt.set(mobile() ? 0 : -1.0 * ease, mobile() ? -0.8 * ease - 0.1 : -0.15, 0);
+    lookAt.set(mobile() ? 0 : (mid ? -0.75 : -1.0) * ease, mobile() ? -0.8 * ease - 0.1 : (mid ? -0.45 * ease - 0.15 : -0.15), 0);
     camera.lookAt(lookAt);
 
     uniforms.uTime.value = clock.elapsedTime;
