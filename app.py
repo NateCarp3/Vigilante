@@ -416,8 +416,7 @@ def _file_version(path):
 @app.context_processor
 def asset_versions():
     js = app.static_folder + "/js/"
-    return {"intro_version": _file_version(js + "intro.js"), "asset_v": _file_version(js + "showroom.js"),
-            "bg_v": _file_version(js + "bg.js")}
+    return {"intro_version": _file_version(js + "intro.js"), "asset_v": _file_version(js + "showroom.js")}
 
 
 @app.route("/intro.js")

@@ -454,10 +454,3 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 
 
-/* ==== The intro's moving background (static/js/bg.js), recoloured white, behind the whole site ==== */
-html { background: #fff; }
-body { background: transparent; }
-.site-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; pointer-events: none; }
-.site-header { background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.site-footer { background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.lineup { background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, 0) 62%); }
