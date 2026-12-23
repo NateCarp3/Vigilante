@@ -1,8 +1,8 @@
 /*
  * Vigilante — the intro's background behind the whole site.
  *
- * The same liquid-metal wave shader as the 3D intro (intro-src/intro.js), in its red palette,
- * plus rising forge sparks, drawn on one fixed canvas behind every page. Plain WebGL, no
+ * The same liquid-metal wave shader as the 3D intro (intro-src/intro.js), recoloured for a white
+ * page (the crests become a red halo), plus rising sparks, drawn on one fixed canvas behind every page. Plain WebGL, no
  * libraries. It renders at reduced resolution (it is all soft), caps at 30 fps, pauses while the
  * intro covers the screen or the tab is hidden, and holds still for reduced motion.
  */
@@ -47,15 +47,17 @@
     '  float w3 = sin(dot(w, vec2(cos(a3), sin(a3))) * f3 + time * 1.8 + w2 * 0.5);',
     '  float field = w1 * 0.50 + w2 * 0.35 + w3 * 0.15;',
     '  float crest = pow(max(0.0, 1.0 - abs(field - 0.1)), 2.5) * 0.5 + pow(max(0.0, 1.0 - abs(field - 0.15)), 8.0) * 0.9;',
-    // Vigilante palette: molten red.
-    '  vec3 s0 = vec3(0.0012, 0.0002, 0.0002), a0 = vec3(0.095, 0.006, 0.008), b0 = vec3(0.055, 0.003, 0.004), c0 = vec3(0.55, 0.06, 0.07);',
-    '  vec3 col = s0;',
-    '  col = mix(col, b0, smoothstep(-0.6, 0.2, field));',
-    '  col = mix(col, a0, smoothstep(0.0, 0.8, field));',
-    '  col += c0 * crest * 1.4;',
-    '  col *= 1.0 - dot(uv, uv) * 0.12;',
+    // On white: a blush where the waves gather, and the crests as a Vigilante-red halo.
+    '  float halo = pow(max(0.0, 1.0 - abs(field - 0.1)), 2.5);',
+    '  float line = pow(max(0.0, 1.0 - abs(field - 0.15)), 8.0);',
+    '  vec3 blush = vec3(1.0, 0.95, 0.95), pink = vec3(1.0, 0.78, 0.80), red = vec3(0.89, 0.14, 0.17);',
+    '  vec3 col = vec3(1.0);',
+    '  col = mix(col, blush, smoothstep(0.1, 0.9, field) * 0.6);',
+    '  col = mix(col, pink, halo * 0.55);',
+    '  col = mix(col, red, clamp(line * 0.9, 0.0, 0.85));',
+    '  col *= 1.0 - dot(uv, uv) * 0.03;',
     '  float e = embers(uv, 9.0, 0.06, 0.08) + embers(uv + 4.3, 16.0, 0.1, 0.06) * 0.7;',
-    '  col += vec3(1.0, 0.55, 0.4) * e * 0.55;',
+    '  col = mix(col, vec3(0.9, 0.16, 0.14), clamp(e, 0.0, 1.0) * 0.6);',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');

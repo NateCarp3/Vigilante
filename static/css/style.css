@@ -454,60 +454,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 
 
-/* ==== Dark theme: the intro's background behind the whole site (static/js/bg.js) ==== */
-:root {
-  --ink: #F4F1EA;            /* text and outlines, now light */
-  --paper: transparent;      /* the page shows the background through */
-  --surface: rgba(12, 10, 12, .72);
-  --dark: #0B0A0C;
-  --muted: #B8B2AA;
-}
-html { background: #000; }
-body { background: transparent; color: var(--ink); }
+/* ==== The intro's moving background (static/js/bg.js), recoloured white, behind the whole site ==== */
+html { background: #fff; }
+body { background: transparent; }
 .site-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; pointer-events: none; }
-a:hover { color: #FF5A60; }
-
-.announce { background: var(--red); color: #fff; }
-.site-header { background: rgba(6, 5, 7, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.site-footer { background: rgba(6, 5, 7, .78); }
-.newsletter { background: rgba(0, 0, 0, .55); border-top: var(--line); border-bottom: var(--line); }
-.newsletter-fields input { border-color: var(--ink); background: #fff; color: #111; }
-.newsletter-fields .btn { color: #fff; }
-
-/* Buttons and pills: dark glass with light outlines; the shadow is Vigilante red. */
-.btn { background: var(--surface); color: var(--ink); box-shadow: 4px 4px 0 var(--red); }
-.btn:hover { color: var(--ink); }
-.btn-dark { background: var(--ink); color: var(--dark); }
-.btn-dark:hover { color: var(--dark); }
-.cart-btn { background: var(--red); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
-.round-btn { background: var(--surface); color: var(--ink); box-shadow: 3px 3px 0 var(--red); }
-.round-btn:hover { box-shadow: 5px 5px 0 var(--red); }
-.badge { background: var(--dark); color: var(--ink); }
-.badge-new { background: var(--red); color: #fff; }
-
-/* Product tiles. */
-.card { background: var(--surface); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 6px 6px 0 var(--red); }
-.card:hover { box-shadow: 9px 9px 0 var(--red); }
-.card-img img { filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .55)); }
-.card:hover .card-img img { filter: drop-shadow(0 28px 28px rgba(0, 0, 0, .6)); }
-
-/* Product page. */
-.gallery-main img { filter: drop-shadow(0 34px 40px rgba(0, 0, 0, .6)); }
-.thumb img { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
-.size-btn { background: var(--surface); color: var(--ink); }
-.size-btn:hover { background: rgba(227, 36, 43, .3); }
-.size-btn.on { background: var(--ink); color: var(--dark); }
-.qty { background: var(--surface); }
-.qty button, .qty input { color: var(--ink); background: transparent; }
-.accordion details { background: var(--surface); }
-
-/* Cart drawer. */
-.cart-panel { background: #0D0B0D; }
-.cart-line { background: rgba(255, 255, 255, .05); }
-.ship-msg { color: #fff; }
-
-/* The lineup: the clothes float over the background, lit from behind. */
-.lineup { background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, .07) 0%, rgba(0, 0, 0, 0) 60%); }
-.lineup::before { background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .05) 38%, transparent 46%, transparent 58%, rgba(255, 255, 255, .04) 64%, transparent 70%); }
-.lineup-float img { filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .6)); }
-.lineup-shadow { background: radial-gradient(ellipse at center, rgba(227, 36, 43, .35), transparent 70%); }
+.site-header { background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.site-footer { background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lineup { background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, 0) 62%); }
