@@ -48,6 +48,97 @@ function start() {
     return total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
   };
 
+  // ---- clean slide-to-slide stepping: one swipe / wheel / key press = one full slide ----
+  // Stops sit inside each slide's text range; one more step forward leaves the intro for the store.
+  const STOPS = [0, 0.36, 0.62, 1];
+  (() => {
+    const introTop = () => root.getBoundingClientRect().top + window.scrollY;
+    const travel = () => root.offsetHeight - window.innerHeight;
+    const stopY = (i) => introTop() + (i < STOPS.length ? STOPS[i] * travel() : root.offsetHeight);
+    const lastStop = STOPS.length;                    // index STOPS.length = top of the store
+    const inIntro = () => window.scrollY < stopY(lastStop) - 2;
+    const nearest = () => {
+      let best = 0, bd = Infinity;
+      for (let i = 0; i <= lastStop; i++) { const d = Math.abs(window.scrollY - stopY(i)); if (d < bd) { bd = d; best = i; } }
+      return best;
+    };
+    let animating = false, animEnd = 0, raf = 0;
+    const DUR = reduced ? 250 : 950;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    function goTo(i) {
+      i = Math.max(0, Math.min(lastStop, i));
+      const from = window.scrollY, to = stopY(i);
+      if (Math.abs(to - from) < 2) return;
+      animating = true; cancelAnimationFrame(raf);
+      const t0 = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / DUR);
+        window.scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' });
+        if (t < 1) raf = requestAnimationFrame(step);
+        else { animating = false; animEnd = performance.now(); }
+      };
+      raf = requestAnimationFrame(step);
+    }
+    // is this input inside the intro's stepping zone? (going up from the very top of the store counts too)
+    const engaged = (dir) => inIntro() || (dir < 0 && Math.abs(window.scrollY - stopY(lastStop)) < 4);
+    const stepFrom = (dir) => {
+      const cur = nearest();
+      goTo(cur + dir);
+    };
+
+    // wheel / trackpad: one gesture = one step, momentum after it is swallowed
+    // After a step, the trackpad's momentum keeps sending events; we only re-arm once they go quiet
+    // (a 220ms gap) or a clearly harder push starts a new flick.
+    let lastWheel = 0, lastMag = 0, armed = true;
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey) return;                          // pinch-zoom
+      const dir = Math.sign(e.deltaY);
+      if (!dir || !engaged(dir)) return;
+      e.preventDefault();
+      const now = performance.now(), mag = Math.abs(e.deltaY);
+      if (now - lastWheel > 220 || (mag > lastMag * 2 && mag > 24)) armed = true;
+      lastWheel = now; lastMag = mag;
+      if (!armed || animating) return;
+      armed = false;
+      stepFrom(dir);
+    }, { passive: false });
+
+    // touch: a swipe of 40px+ steps once
+    let ty = null, tStartedIn = false;
+    window.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tStartedIn = inIntro() || Math.abs(window.scrollY - stopY(lastStop)) < 4; }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (ty === null || !tStartedIn) return;
+      const dy = ty - e.touches[0].clientY;
+      if (engaged(Math.sign(dy) || 1)) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('touchend', (e) => {
+      if (ty === null || !tStartedIn) { ty = null; return; }
+      const dy = ty - e.changedTouches[0].clientY; ty = null;
+      const dir = Math.sign(dy);
+      if (Math.abs(dy) < 40 || !engaged(dir) || animating) return;
+      stepFrom(dir);
+    }, { passive: true });
+
+    // keyboard
+    window.addEventListener('keydown', (e) => {
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      const k = e.key;
+      const dir = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) ? 1
+        : (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
+      if (!dir || !engaged(dir)) return;
+      e.preventDefault();
+      if (!animating) stepFrom(dir);
+    });
+
+    // anything else (scrollbar drag, page reload mid-intro): settle onto the nearest slide
+    let settleT = 0;
+    window.addEventListener('scroll', () => {
+      if (animating) return;
+      clearTimeout(settleT);
+      settleT = setTimeout(() => { if (!animating && inIntro()) goTo(nearest()); }, 220);
+    }, { passive: true });
+  })();
+
   function updateOverlay(p) {
     fills.forEach((f, i) => {
       const v = Math.max(0, Math.min(1, (p - i * 0.25) / 0.25));
