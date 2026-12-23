@@ -462,10 +462,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .cine-front { pointer-events: none; }
 .cine.cine-flat .cine-fibers, .cine.cine-flat .cine-front { display: none; }
 
-/* Live Wire (static/js/wire.js): electric strands trace each product tile in place of its drop shadow. */
-.card-wrap { position: relative; display: flex; flex-direction: column; transition: transform .2s ease; }
-.card-wrap > .card { flex: 1; }
-.card-wire { position: absolute; z-index: 0; pointer-events: none; }
-.card-wrap > .card { position: relative; z-index: 1; }
-.card-wrap.wired > .card, .card-wrap.wired > .card:hover { box-shadow: none; transform: none; }
-.card-wrap.wired:hover { transform: translate(-3px, -3px); }
+
+/* Live Wire (static/js/wire.js): electric strands trace the mascot logo in the header. */
+.site-header .logo { position: relative; display: inline-block; line-height: 0; }
+.site-header .logo img { position: relative; z-index: 1; }
+.logo-wire { position: absolute; z-index: 0; pointer-events: none; }
