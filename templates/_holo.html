@@ -1,0 +1,13 @@
+{# Holo card helpers. The card's art is the product's cut-out photo; see static/js/holo.js. #}
+{% macro attrs(p) -%}
+data-holo-src="{{ url_for('static', filename='images/' ~ p.cutout) }}" data-holo-title="{{ p.card.title }}" data-holo-eyebrow="{{ p.card.eyebrow }}" data-holo-sub="{{ p.card.subtitle }}" data-holo-number="{{ p.card.number }}"
+{%- endmacro %}
+
+{# The product as a still of its card (or, until one is drawn, its cut-out). #}
+{% macro still(p, alt='', lazy=true) -%}
+{% if p.holo -%}
+<img class="holo-still" src="{{ url_for('static', filename='images/' ~ p.holo) }}" alt="{{ alt }}"{% if lazy %} loading="lazy"{% endif %}>
+{%- else -%}
+<img src="{{ url_for('static', filename='images/' ~ p.cutout) }}" alt="{{ alt }}" data-holo-pending {{ attrs(p) }}{% if lazy %} loading="lazy"{% endif %}>
+{%- endif %}
+{%- endmacro %}

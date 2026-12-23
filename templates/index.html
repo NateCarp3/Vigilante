@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_holo.html" as holo %}
 {% block title %}Vigilante — Catch the drop{% endblock %}
 {% block head %}
   <link rel="preload" href="{{ url_for('static', filename='images/logos/mascot.svg') }}" as="fetch" crossorigin>
@@ -64,7 +65,7 @@
     {% for p in lineup %}
     <button type="button" class="lineup-item" data-i="{{ loop.index0 }}" aria-label="{{ p.name }} {{ p.color }}">
       <span class="lineup-float" style="animation-delay: -{{ loop.index0 * 0.7 }}s">
-        <img src="{{ url_for('static', filename='images/' ~ p.cutout) }}" alt="" {% if loop.index0 > 3 %}loading="lazy"{% endif %}>
+        {{ holo.still(p, '', loop.index0 > 3) }}
       </span>
       <span class="lineup-shadow" aria-hidden="true"></span>
     </button>

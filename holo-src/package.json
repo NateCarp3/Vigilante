@@ -1,0 +1,13 @@
+{
+  "name": "vigilante-holo",
+  "private": true,
+  "description": "Source for static/js/holo.js (the holographic product cards). Run `npm install` then `npm run build` after editing.",
+  "scripts": {
+    "build": "esbuild src/vigi-holo.ts --bundle --minify --format=iife --target=es2020 --outfile=../static/js/holo.js",
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  }
+}
