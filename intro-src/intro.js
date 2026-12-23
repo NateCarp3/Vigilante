@@ -50,7 +50,7 @@ function start() {
 
   // ---- clean slide-to-slide stepping: one swipe / wheel / key press = one full slide ----
   // Stops sit inside each slide's text range; one more step forward leaves the intro for the store.
-  const STOPS = [0, 0.36, 0.62, 1];
+  const STOPS = [0];  // one stop: the intro screen. The next swipe goes straight to the store.
   (() => {
     const introTop = () => root.getBoundingClientRect().top + window.scrollY;
     const travel = () => root.offsetHeight - window.innerHeight;
@@ -141,7 +141,7 @@ function start() {
 
   function updateOverlay(p) {
     fills.forEach((f, i) => {
-      const v = Math.max(0, Math.min(1, (p - i * 0.25) / 0.25));
+      const v = Math.max(0, Math.min(1, p));
       f.style.height = (v * 100) + '%';
     });
     slides.forEach((s, i) => s.classList.toggle('active', p >= RANGES[i][0] && p <= RANGES[i][1]));

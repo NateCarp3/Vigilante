@@ -239,7 +239,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 
 /* ---- Cinematic intro (first section of the homepage) ---- */
-.cine { position: relative; height: 520vh; background: #000; color: #fff; }
+.cine { position: relative; height: 200vh; background: #000; color: #fff; }
 .cine-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .cine-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cine-fallback { position: absolute; right: 12%; top: 50%; width: min(42vh, 60vw); transform: translateY(-50%); opacity: 0; transition: opacity .6s ease; }
@@ -301,7 +301,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .cine.cine-cursor-big .cine-cursor-out { width: 64px; height: 64px; background: rgba(255,255,255,.12); }
 
 @media (max-width: 760px) {
-  .cine { height: 460vh; }
+  .cine { height: 200vh; }
   .cine-header { left: 16px; right: 16px; height: 62px; }
   .cine-brand { height: 38px; }
   .cine-nav { display: none; }

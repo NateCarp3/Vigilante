@@ -17,7 +17,7 @@
       {% for i in range(4) %}<div class="cine-gline"><span class="cine-dot"></span><span class="cine-dot"></span></div>{% endfor %}
       <div class="cine-gline cine-progress">
         <span class="cine-dot"></span><span class="cine-dot"></span>
-        <div class="cine-dashes">{% for i in range(4) %}<div class="cine-dash"><div class="cine-dash-fill"></div></div>{% endfor %}</div>
+        <div class="cine-dashes">{% for i in range(1) %}<div class="cine-dash"><div class="cine-dash-fill"></div></div>{% endfor %}</div>
       </div>
     </div>
 
@@ -35,28 +35,10 @@
       <h1 class="cine-title">Dreams <br>don't die.</h1>
       <div class="cine-cols">
         <p class="cine-desc">Hand-drawn graphics, distressed finishes and heavy colorways — made to be worn hard and lived in.</p>
-        <p class="cine-desc">Tees, sweatsuits and beanies. The new drop is out now. Keep scrolling to see it.</p>
+        <p class="cine-desc">Tees, sweatsuits and beanies. The new drop is out now. Swipe to shop it.</p>
       </div>
     </div>
 
-    <div class="cine-slide" id="cine-2">
-      <h2 class="cine-title">Vigi <br>University</h2>
-      <p class="cine-desc">“Shit ain't easy, but we make it look like it.” Washed, distressed, and printed with the Vigi graduate.</p>
-    </div>
-
-    <div class="cine-slide" id="cine-3">
-      <h2 class="cine-title">Sets for <br>the cold</h2>
-      <p class="cine-desc">Hoodie and sweatpant sets in Blackout and Heather Grey. Full set $125 — or $65 hoodie, $50 pants.</p>
-    </div>
-
-    <div class="cine-slide" id="cine-4">
-      <h2 class="cine-title">Catch <br>the drop.</h2>
-      <p class="cine-desc">Free shipping on orders over $60.</p>
-      <div class="cine-actions">
-        <a href="#lineup" class="cine-btn cine-btn-light">Shop the drop</a>
-        <a href="{{ url_for('shop') }}" class="cine-btn">Shop all</a>
-      </div>
-    </div>
 
     <div class="cine-cursor-in" aria-hidden="true"></div>
     <div class="cine-cursor-out" aria-hidden="true"></div>
@@ -111,22 +93,6 @@
 </section>
 
 
-<section class="wrap section">
-  <div class="grid-cards">
-    <a href="{{ url_for('shop', category='sets') }}" class="feature feature-dark">
-      <img class="mini-logo" src="{{ url_for('static', filename='images/logos/logo-mascot-white.png') }}" alt="">
-      <span class="feature-pair">
-        <span><img src="{{ url_for('static', filename='images/cutouts/set-blackout.webp') }}" alt="Blackout set"></span>
-        <span><img src="{{ url_for('static', filename='images/cutouts/set-heather-grey.webp') }}" alt="Heather grey set"></span>
-      </span>
-      <span class="feature-title">SETS FOR THE COLD →</span>
-    </a>
-    <a href="{{ url_for('product', slug='vigi-network-long-sleeve') }}" class="feature feature-light">
-      <span class="feature-img"><img src="{{ url_for('static', filename='images/cutouts/lookbook-vigi-network.webp') }}" alt="Model wearing the Vigi Network long sleeve" loading="lazy"></span>
-      <span class="feature-title">VIGI NETWORK →</span>
-    </a>
-  </div>
-</section>
 
 
 {% endblock %}
