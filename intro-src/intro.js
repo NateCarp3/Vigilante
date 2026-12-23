@@ -1,151 +1,281 @@
-// Vigilante 3D intro: the mascot logo as a solid, spinning 3D badge.
+// Vigilante cinematic intro — adapted from the "Bronze and Time" layer.
+// A sticky full-screen stage at the top of the homepage: the camera orbits a metallic 3D mascot
+// as you scroll, forge sparks rise, a liquid-metal wave shader shifts from Vigilante red to steel,
+// and four text slides reveal letter by letter.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshStandardMaterial, ExtrudeGeometry,
-  AmbientLight, DirectionalLight, PMREMGenerator, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
-  SRGBColorSpace, ACESFilmicToneMapping, Box3, Vector3, MathUtils
+  WebGLRenderer, Scene, Color, FogExp2, PerspectiveCamera, Group, Mesh, MeshStandardMaterial,
+  ExtrudeGeometry, AmbientLight, SpotLight, DirectionalLight, BufferGeometry, BufferAttribute,
+  PointsMaterial, Points, AdditiveBlending, CanvasTexture, ShaderMaterial, PlaneGeometry, Vector2,
+  Vector3, Box3, Clock, ACESFilmicToneMapping, SRGBColorSpace
 } from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const root = document.getElementById('intro');
 if (root) start();
 
 function start() {
-  const canvas = root.querySelector('.intro-canvas');
-  const fallback = root.querySelector('.intro-fallback');
+  const stage = root.querySelector('.cine-stage');
+  const canvas = root.querySelector('.cine-canvas');
+  const fallback = root.querySelector('.cine-fallback');
+  const slides = Array.from(root.querySelectorAll('.cine-slide'));
+  const fills = Array.from(root.querySelectorAll('.cine-dash-fill'));
+  const dots = Array.from(root.querySelectorAll('.cine-dot'));
+  const slideImg = root.querySelector('.cine-image');
+  const cursorIn = root.querySelector('.cine-cursor-in');
+  const cursorOut = root.querySelector('.cine-cursor-out');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let renderer, raf = 0, ready = false, visible = true;
-  const showUI = () => root.classList.add('intro-ready');
-  // scroll progress through the intro section: 0 at top, 1 once it has scrolled away
-  const progress = () => Math.min(1, Math.max(0, window.scrollY / Math.max(1, root.offsetHeight)));
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const RANGES = [[-0.10, 0.18], [0.28, 0.44], [0.54, 0.70], [0.80, 1.10]];
 
-  const useFallback = () => { canvas.hidden = true; fallback.hidden = false; root.classList.add('intro-flat'); showUI(); };
+  // ---- per-letter title split (keeps <br>) ----
+  root.querySelectorAll('.cine-title').forEach((title) => {
+    let html = '', n = 0;
+    title.innerHTML.split(/(<br\s*\/?>)/i).forEach((part) => {
+      if (/^<br/i.test(part)) { html += part; return; }
+      const text = part.replace(/\s+/g, ' ');
+      for (const ch of text) {
+        if (ch === ' ') html += ' ';
+        else html += `<span class="char" style="transition-delay:${(n++ * 0.035).toFixed(3)}s">${ch}</span>`;
+      }
+    });
+    title.innerHTML = html;
+  });
 
-  try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  } catch (e) { useFallback(); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = ACESFilmicToneMapping;
-
-  const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.12;
-  const camera = new PerspectiveCamera(35, 1, 1, 5000);
-  camera.position.set(0, 0, 1600);
-
-  scene.add(new AmbientLight(0xffffff, 0.15));
-  const key = new DirectionalLight(0xffffff, 1.4); key.position.set(500, 700, 900); scene.add(key);
-  const rim = new DirectionalLight(0xffd6d6, 1.6); rim.position.set(-700, -200, -600); scene.add(rim);
-
-  // soft round shadow under the badge
-  const sc = document.createElement('canvas'); sc.width = sc.height = 128;
-  const g2 = sc.getContext('2d'); const grad = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, 'rgba(0,0,0,0.55)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
-  g2.fillStyle = grad; g2.fillRect(0, 0, 128, 128);
-  const shadow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: new CanvasTexture(sc), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
-
-  const pivot = new Group(); scene.add(pivot);
-  let logoH = 1000;
-
-  const fit = () => {
-    const w = root.clientWidth, h = root.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    // size so the badge takes ~58% of the height (or ~80% of the width on narrow screens)
-    const visH = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-    const visW = visH * camera.aspect;
-    const s = Math.min((visH * 0.56) / logoH, (visW * 0.82) / logoH);
-    pivot.userData.base = s;
-    pivot.scale.setScalar(s);
-    pivot.userData.baseY = visH * 0.07;
-    shadow.position.set(0, pivot.userData.baseY - (logoH * s) / 2 - 40, 0);
-    shadow.scale.set(logoH * s * 0.9, logoH * s * 0.22, 1);
+  // ---- scroll progress through the section (0 at top → 1 when the stage releases) ----
+  const progressNow = () => {
+    const r = root.getBoundingClientRect();
+    const total = root.offsetHeight - window.innerHeight;
+    return total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
   };
 
-  const url = root.dataset.svg;
-  const timeout = setTimeout(() => { if (!ready) useFallback(); }, 6000);
-  new SVGLoader().load(url, (data) => {
-    if (root.classList.contains('intro-flat')) return;
-    clearTimeout(timeout);
-    const front = new MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.3, metalness: 0.35 });
-    const side = new MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.22, metalness: 0.7 });
-    const letterFront = new MeshStandardMaterial({ color: 0x111111, roughness: 0.18, metalness: 0.5 });
-    const badge = new Group();
+  function updateOverlay(p) {
+    fills.forEach((f, i) => {
+      const v = Math.max(0, Math.min(1, (p - i * 0.25) / 0.25));
+      f.style.height = (v * 100) + '%';
+    });
+    slides.forEach((s, i) => s.classList.toggle('active', p >= RANGES[i][0] && p <= RANGES[i][1]));
+    if (slideImg) slideImg.classList.toggle('active', p >= RANGES[1][0] && p <= RANGES[1][1]);
+    dots.forEach((dot, i) => {
+      const startY = (i * 17) % 80 + 10;
+      let speed = 90 + (i * 55) % 180;
+      if (i % 2 === 0) speed = -speed;
+      const y = (((startY + p * speed) % 100) + 100) % 100;
+      dot.style.top = y + '%';
+    });
+  }
+
+  // ---- custom cursor (only inside this section, only with a mouse) ----
+  let cx = innerWidth / 2, cy = innerHeight / 2, ox = cx, oy = cy, mTx = 0, mTy = 0, mx = 0, my = 0;
+  if (finePointer && cursorIn) root.classList.add('cine-has-cursor');
+  stage.addEventListener('mousemove', (e) => {
+    cx = e.clientX; cy = e.clientY;
+    if (cursorIn) { cursorIn.style.left = cx + 'px'; cursorIn.style.top = cy + 'px'; }
+    mTx = (e.clientX / innerWidth) * 2 - 1; mTy = (e.clientY / innerHeight) * 2 - 1;
+  });
+  stage.addEventListener('mouseleave', () => root.classList.remove('cine-hover'));
+  stage.addEventListener('mouseenter', () => root.classList.add('cine-hover'));
+  stage.querySelectorAll('a, button').forEach((el) => {
+    el.addEventListener('mouseenter', () => root.classList.add('cine-cursor-big'));
+    el.addEventListener('mouseleave', () => root.classList.remove('cine-cursor-big'));
+  });
+
+  // ---- WebGL ----
+  let renderer;
+  try {
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  } catch (e) { renderer = null; }
+
+  if (!renderer) {
+    root.classList.add('cine-flat');
+    const tick = () => { updateOverlay(progressNow()); requestAnimationFrame(tick); };
+    tick();
+    return;
+  }
+
+  const sizes = { w: stage.clientWidth, h: stage.clientHeight };
+  const mobile = () => sizes.w < 760;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile() ? 1.5 : 2));
+  renderer.setSize(sizes.w, sizes.h, false);
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 2.2;
+
+  const scene = new Scene();
+  scene.background = new Color('#000000');
+  scene.fog = new FogExp2('#000000', 0.01);
+  const camera = new PerspectiveCamera(50, sizes.w / sizes.h, 0.1, 100);
+  camera.position.set(0, 0.2, 3.0);
+  scene.add(camera);
+
+  // liquid-metal wave background (child of the camera so it always fills the view)
+  const uniforms = {
+    uTime: { value: 0 }, uResolution: { value: new Vector2(sizes.w, sizes.h) },
+    uMouse: { value: new Vector2(0, 0) }, uScroll: { value: 0 }
+  };
+  const bg = new Mesh(new PlaneGeometry(30, 30), new ShaderMaterial({
+    uniforms, depthWrite: false, depthTest: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `
+      varying vec2 vUv; uniform float uTime; uniform vec2 uResolution; uniform vec2 uMouse; uniform float uScroll;
+      void main(){
+        vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / uResolution.y;
+        float aspect = uResolution.x / uResolution.y;
+        float time = uTime * 0.08; float scroll = uScroll;
+        float a1 = 0.6, a2 = -0.7, a3 = 1.2; float f1 = 2.4, f2 = 3.2, f3 = 4.0;
+        vec2 w = uv; float sd = scroll * 5.0;
+        w.x += sin(uv.y * 2.5 + time * 0.2 + sd) * 0.35;
+        w.y += cos(uv.x * 2.5 - time * 0.15 - sd * 0.8) * 0.35;
+        w.x += sin(uv.y * 1.2 - time * 0.1 - sd * 1.5) * 0.25;
+        w.y += cos(uv.x * 1.2 + time * 0.18 + sd * 1.2) * 0.25;
+        w += vec2(scroll * 0.04, -scroll * 0.02) + vec2(uMouse.x * aspect * 0.05, uMouse.y * 0.05);
+        float w1 = sin(dot(w, vec2(cos(a1), sin(a1))) * f1 + time);
+        float w2 = cos(dot(w, vec2(cos(a2), sin(a2))) * f2 - time * 1.4 + w1 * 0.4);
+        float w3 = sin(dot(w, vec2(cos(a3), sin(a3))) * f3 + time * 1.8 + w2 * 0.5);
+        float field = w1 * 0.50 + w2 * 0.35 + w3 * 0.15;
+        float crest = pow(max(0.0, 1.0 - abs(field - 0.1)), 2.5) * 0.5 + pow(max(0.0, 1.0 - abs(field - 0.15)), 8.0) * 0.9;
+        // Vigilante palette: molten red (top) -> gunmetal steel (bottom)
+        vec3 s0 = vec3(0.0012, 0.0002, 0.0002), a0 = vec3(0.095, 0.006, 0.008), b0 = vec3(0.055, 0.003, 0.004), c0 = vec3(0.55, 0.06, 0.07);
+        vec3 s1 = vec3(0.0006, 0.0006, 0.0008), a1c = vec3(0.035, 0.036, 0.042), b1 = vec3(0.018, 0.018, 0.022), c1 = vec3(0.34, 0.35, 0.40);
+        float t = smoothstep(0.0, 1.0, scroll);
+        vec3 col = mix(s0, s1, t);
+        col = mix(col, mix(b0, b1, t), smoothstep(-0.6, 0.2, field));
+        col = mix(col, mix(a0, a1c, t), smoothstep(0.0, 0.8, field));
+        col += mix(c0, c1, t) * crest * 1.4;
+        col *= 1.0 - dot(uv, uv) * 0.12;
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  }));
+  bg.position.set(0, 0, -8); bg.renderOrder = -10; camera.add(bg);
+
+  // chiaroscuro lighting
+  scene.add(new AmbientLight('#ffffff', 0.1));
+  const key = new SpotLight('#ffffff', 18.0); key.position.set(4, 6, 3); key.angle = Math.PI / 4; key.penumbra = 0.9; key.decay = 0; scene.add(key);
+  const rim = new DirectionalLight('#ffe3e3', 10.0); rim.position.set(-5, 3, -4); scene.add(rim);
+  const fill = new DirectionalLight('#fff3e6', 0.8); fill.position.set(-2, -4, 2); scene.add(fill);
+
+  // forge sparks
+  const sparkCount = reduced ? 0 : (mobile() ? 260 : 450);
+  const sparkData = [];
+  let sparks = null;
+  if (sparkCount) {
+    const sc = document.createElement('canvas'); sc.width = sc.height = 16;
+    const g = sc.getContext('2d'); const gr = g.createRadialGradient(8, 8, 0, 8, 8, 8);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.85)');
+    gr.addColorStop(0.6, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 16, 16);
+    const geo = new BufferGeometry();
+    const pos = new Float32Array(sparkCount * 3), col = new Float32Array(sparkCount * 3);
+    for (let i = 0; i < sparkCount; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 6.5; pos[i * 3 + 1] = (Math.random() - 0.5) * 5.0 - 0.5; pos[i * 3 + 2] = (Math.random() - 0.5) * 6.5;
+      if (Math.random() < 0.6) { col[i * 3] = 1.0; col[i * 3 + 1] = 0.12 + Math.random() * 0.15; col[i * 3 + 2] = 0.08 + Math.random() * 0.08; } // Vigilante red-orange
+      else { col[i * 3] = 1.0; col[i * 3 + 1] = 0.92 + Math.random() * 0.08; col[i * 3 + 2] = 0.88 + Math.random() * 0.1; }               // hot white
+      sparkData.push({ sx: (Math.random() - 0.5) * 0.4, sy: 0.15 + Math.random() * 0.3, sz: (Math.random() - 0.5) * 0.4,
+        sway: 0.5 + Math.random() * 1.5, rad: 0.05 + Math.random() * 0.15, ph: Math.random() * Math.PI * 2 });
+    }
+    geo.setAttribute('position', new BufferAttribute(pos, 3));
+    geo.setAttribute('color', new BufferAttribute(col, 3));
+    sparks = new Points(geo, new PointsMaterial({ size: 0.025, vertexColors: true, transparent: true, opacity: 0.85,
+      blending: AdditiveBlending, depthWrite: false, map: new CanvasTexture(sc) }));
+    scene.add(sparks);
+  }
+
+  // the mascot, extruded from the logo outline into a thick metal sculpture
+  const pivot = new Group(); scene.add(pivot);
+  let ready = false;
+  new SVGLoader().load(root.dataset.svg, (data) => {
+    const body = new MeshStandardMaterial({ color: 0x9b1016, roughness: 0.42, metalness: 0.92 });
+    const edge = new MeshStandardMaterial({ color: 0x5a0a0e, roughness: 0.35, metalness: 0.95 });
+    const letters = new MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.3, metalness: 0.95 });
     const shapes = [];
-    data.paths.forEach((path) => SVGLoader.createShapes(path).forEach((shape) => shapes.push(shape)));
-    // find the overall size, then treat the short shapes in the middle band as the VIGILANTE letters
+    data.paths.forEach((path) => SVGLoader.createShapes(path).forEach((s) => shapes.push(s)));
     let minY = Infinity, maxY = -Infinity;
-    const boxes = shapes.map((sh) => {
-      const pts = sh.getPoints(4); let a = Infinity, b = -Infinity;
-      pts.forEach((p) => { if (p.y < a) a = p.y; if (p.y > b) b = p.y; });
-      if (a < minY) minY = a; if (b > maxY) maxY = b;
-      return [a, b];
+    const boxes = shapes.map((s) => {
+      let a = Infinity, b = -Infinity;
+      s.getPoints(4).forEach((p) => { if (p.y < a) a = p.y; if (p.y > b) b = p.y; });
+      minY = Math.min(minY, a); maxY = Math.max(maxY, b); return [a, b];
     });
     const H = maxY - minY;
+    const model = new Group();
     shapes.forEach((shape, i) => {
-      const [a, b] = boxes[i];
-      const mid = ((a + b) / 2 - minY) / H;
+      const [a, b] = boxes[i]; const mid = ((a + b) / 2 - minY) / H;
       const isLetter = (b - a) < H * 0.2 && mid > 0.35 && mid < 0.7;
-      const geo = new ExtrudeGeometry(shape, {
-        depth: isLetter ? 105 : 70, bevelEnabled: true, bevelThickness: isLetter ? 7 : 10,
-        bevelSize: isLetter ? 3 : 6, bevelSegments: 3, curveSegments: 8
-      });
-      badge.add(new Mesh(geo, isLetter ? [letterFront, side] : [front, side]));
+      const geo = new ExtrudeGeometry(shape, { depth: isLetter ? 250 : 200, bevelEnabled: true,
+        bevelThickness: isLetter ? 10 : 18, bevelSize: isLetter ? 4 : 10, bevelSegments: 4, curveSegments: 10 });
+      if (isLetter) geo.translate(0, 0, -25);
+      model.add(new Mesh(geo, isLetter ? [letters, edge] : [body, edge]));
     });
-    badge.scale.y = -1; // SVG y points down
-    const box = new Box3().setFromObject(badge); const c = box.getCenter(new Vector3()); const size = box.getSize(new Vector3());
-    badge.position.set(-c.x, -c.y, -c.z);
-    logoH = Math.max(size.x, size.y);
-    pivot.add(badge);
-    fit(); ready = true; root.classList.add('intro-3d');
-    setTimeout(showUI, reduced ? 0 : 1100);
-    loop();
-  }, undefined, useFallback);
+    model.scale.set(1, -1, 1);
+    // scale so the largest side is 3.5 units, then recenter inside the pivot
+    let box = new Box3().setFromObject(model); const size = box.getSize(new Vector3());
+    model.scale.multiplyScalar(2.5 / Math.max(size.x, size.y, size.z));
+    model.updateMatrixWorld(true);
+    box = new Box3().setFromObject(model);
+    model.position.sub(box.getCenter(new Vector3()));
+    pivot.add(model);
+    pivot.position.y = -0.1;
+    ready = true;
+    root.classList.add('cine-3d');
+  }, undefined, () => root.classList.add('cine-flat'));
 
-  // only draw while the intro is on screen
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0 }).observe(root);
-  }
+  const resize = () => {
+    sizes.w = stage.clientWidth; sizes.h = stage.clientHeight;
+    camera.aspect = sizes.w / sizes.h; camera.updateProjectionMatrix();
+    renderer.setSize(sizes.w, sizes.h, false);
+    uniforms.uResolution.value.set(sizes.w * renderer.getPixelRatio(), sizes.h * renderer.getPixelRatio());
+  };
+  window.addEventListener('resize', resize);
+  resize();
 
-  window.addEventListener('resize', () => { if (ready) fit(); });
+  let visible = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(root);
 
-  // follow the pointer / finger
-  const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
-  const onMove = (x, y) => { target.y = (x / window.innerWidth - 0.5) * 0.7; target.x = (y / window.innerHeight - 0.5) * 0.45; };
-  window.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY));
-  window.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) onMove(t.clientX, t.clientY); }, { passive: true });
+  const clock = new Clock();
+  let cur = progressNow();
+  const lookAt = new Vector3();
+  const target = new Vector3();
 
-  const easeOutBack = (t) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
-    const t0 = performance.now();
-
-  function loop() {
-    raf = requestAnimationFrame(loop);
+  (function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
     if (!visible) return;
-    const now = performance.now();
-    const t = (now - t0) / 1000;
-    const baseY = pivot.userData.baseY || 0;
-    cur.x += (target.x - cur.x) * 0.06; cur.y += (target.y - cur.y) * 0.06;
+    const p = progressNow();
+    cur += (p - cur) * (reduced ? 1 : 0.06);
+    mx += (mTx - mx) * 0.05; my += (mTy - my) * 0.05;
+    ox += (cx - ox) * 0.2; oy += (cy - oy) * 0.2;
+    if (cursorOut) { cursorOut.style.left = ox + 'px'; cursorOut.style.top = oy + 'px'; }
 
-    let spin = 0, zoom = 1, lift = 0;
-    if (!reduced) {
-      const intro = Math.min(t / 1.5, 1);
-      spin = (1 - easeOutBack(intro)) * Math.PI * 2.5;   // spins in 1.25 turns
-      zoom = 0.35 + 0.65 * easeOutBack(intro);
-      lift = Math.sin(t * 1.6) * 14;                       // idle float
+    pivot.rotation.y = mx * 0.25; pivot.rotation.x = my * 0.15;
+
+    if (sparks) {
+      const arr = sparks.geometry.attributes.position.array; const t = clock.elapsedTime;
+      const vel = Math.abs(p - cur); const speed = 1.0 + vel * 9.0; const turb = vel * 0.8;
+      for (let i = 0; i < sparkCount; i++) {
+        const k = i * 3, d = sparkData[i];
+        arr[k] += d.sx * dt * speed; arr[k + 1] += d.sy * dt * speed; arr[k + 2] += d.sz * dt * speed;
+        const sw = d.rad * (1 + turb * 4);
+        arr[k] += Math.sin(t * d.sway + d.ph) * sw * dt; arr[k + 2] += Math.cos(t * d.sway + d.ph) * sw * dt;
+        if (arr[k + 1] > 3.0 || Math.abs(arr[k]) > 3.5 || Math.abs(arr[k + 2]) > 3.5) {
+          arr[k + 1] = -2.5; arr[k] = (Math.random() - 0.5) * 3.0; arr[k + 2] = (Math.random() - 0.5) * 3.0;
+        }
+      }
+      sparks.geometry.attributes.position.needsUpdate = true;
     }
-    const sp = progress();
-    if (!reduced) {
-      spin += sp * Math.PI * 1.2;      // turns away as you scroll
-      zoom *= 1 - sp * 0.35;
-      lift += sp * 220;               // drifts up
-    }
-    pivot.scale.setScalar((pivot.userData.base || 1) * zoom);
-    pivot.position.y = baseY + lift;
-    pivot.rotation.set(cur.x + (reduced ? 0 : Math.sin(t * 0.9) * 0.04), cur.y + spin + (reduced ? 0 : Math.sin(t * 0.7) * 0.12), 0);
-    shadow.material.opacity = Math.max(0, 1 - Math.abs(lift) / 60) * (1 - sp);
+
+    // camera orbits 360° around the mascot as you scroll
+    const phi = cur * Math.PI * 2;
+    const y = 0.3 + Math.sin(cur * Math.PI) * 0.7;
+    const radius = (mobile() ? 6.4 : 5.0) - Math.sin(cur * Math.PI) * 0.5;
+    target.set(radius * Math.sin(phi), y, radius * Math.cos(phi));
+    camera.position.lerp(target, reduced ? 1 : 0.06);
+    // first screen: frame the mascot to the right so the headline has room on the left
+    const ease = (Math.cos(Math.min(1, cur / 0.28) * Math.PI) + 1) * 0.5;
+    lookAt.set(mobile() ? 0 : -1.0 * ease, mobile() ? -0.8 * ease - 0.1 : -0.15, 0);
+    camera.lookAt(lookAt);
+
+    uniforms.uTime.value = clock.elapsedTime;
+    uniforms.uMouse.value.set(mx, -my);
+    uniforms.uScroll.value = cur;
+    updateOverlay(p);   // text follows the real scroll position; the camera glides behind it
     renderer.render(scene, camera);
-  }
+  })();
 }

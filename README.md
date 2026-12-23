@@ -48,10 +48,13 @@ Test card: `4242 4242 4242 4242`, any future date, any CVC, any ZIP.
 Orders show up in Stripe Dashboard → Payments, with the customer's shipping address,
 the items, sizes and sweatsuit pieces.
 
-## 3D intro
+## Cinematic intro (top of the homepage)
 
-The homepage opens with a 3D version of the mascot logo (every visit; Skip button and Esc key close it).
-- `static/js/intro.js` — the built intro (three.js included)
-- `static/images/logos/mascot.svg` — the logo outline the 3D shape is made from
-- `intro-src/` — the editable source. After editing `intro-src/intro.js`, run `npm install` and `npm run build` in that folder.
-If a visitor's device can't do 3D, the flat logo shows instead.
+The homepage opens with a scroll-driven 3D scene (adapted from the GetLayers "Bronze and Time" layer):
+the camera circles a red-metal 3D mascot as you scroll, sparks rise, the background wave shifts from
+Vigilante red to steel, and four text slides reveal letter by letter. Then the store continues below.
+- Text for the four slides is in `templates/index.html` (the `cine-slide` blocks).
+- `static/js/intro.js` (+ `.gz`) is the built 3D scene; `intro-src/intro.js` is the editable source.
+  After editing it, run `npm install` and `npm run build` in `intro-src/`.
+- `static/images/logos/mascot.svg` is the logo outline the 3D mascot is made from.
+- "Skip intro" jumps straight to the store. Devices without 3D get the flat logo instead.

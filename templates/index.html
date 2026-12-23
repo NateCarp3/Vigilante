@@ -6,22 +6,64 @@
 
 {# ---- Intro: first section of the homepage, sits above the header ---- #}
 {% block body_start %}
-<section id="intro" class="intro" aria-label="Vigilante — Dreams don't die"
+<section id="intro" class="cine" aria-label="Vigilante — Dreams don't die"
          data-svg="{{ url_for('static', filename='images/logos/mascot.svg') }}">
-  <img class="intro-fallback" src="{{ url_for('static', filename='images/logos/logo-mascot-black.png') }}" alt="Vigilante mascot logo">
-  <canvas class="intro-canvas" aria-hidden="true"></canvas>
-  <a href="#store" class="intro-skip">SKIP INTRO</a>
-  <div class="intro-ui">
-    <h1 class="intro-tag">DREAMS DON'T DIE.</h1>
-    <div class="btn-row intro-buttons">
-      <a href="#lineup" class="btn btn-dark intro-enter">SHOP THE DROP</a>
-      <a href="{{ url_for('shop') }}" class="btn">SHOP ALL</a>
+  <div class="cine-stage">
+    <canvas class="cine-canvas" aria-hidden="true"></canvas>
+    <img class="cine-fallback" src="{{ url_for('static', filename='images/logos/logo-mascot-white.png') }}" alt="">
+
+    <div class="cine-hline" aria-hidden="true"></div>
+    <div class="cine-grid" aria-hidden="true">
+      {% for i in range(4) %}<div class="cine-gline"><span class="cine-dot"></span><span class="cine-dot"></span></div>{% endfor %}
+      <div class="cine-gline cine-progress">
+        <span class="cine-dot"></span><span class="cine-dot"></span>
+        <div class="cine-dashes">{% for i in range(4) %}<div class="cine-dash"><div class="cine-dash-fill"></div></div>{% endfor %}</div>
+      </div>
     </div>
+
+    <header class="cine-header">
+      <img class="cine-brand" src="{{ url_for('static', filename='images/logos/logo-mascot-white.png') }}" alt="Vigilante">
+      <nav class="cine-nav" aria-label="Shop">
+        <a href="{{ url_for('shop', category='tees') }}">Tees</a><span class="cine-navdot"></span>
+        <a href="{{ url_for('shop', category='sets') }}">Sets</a><span class="cine-navdot"></span>
+        <a href="{{ url_for('shop', category='headwear') }}">Headwear</a>
+      </nav>
+      <a href="#store" class="cine-cta">Skip intro <span class="cine-cta-dot"></span></a>
+    </header>
+
+    <div class="cine-slide" id="cine-1">
+      <h1 class="cine-title">Dreams <br>don't die.</h1>
+      <div class="cine-cols">
+        <p class="cine-desc">Hand-drawn graphics, distressed finishes and heavy colorways — made to be worn hard and lived in.</p>
+        <p class="cine-desc">Tees, sweatsuits and beanies. The new drop is out now. Keep scrolling to see it.</p>
+      </div>
+    </div>
+
+    <div class="cine-image" aria-hidden="true">
+      <img src="{{ url_for('static', filename='images/cutouts/tee-vigi-university.webp') }}" alt="">
+    </div>
+    <div class="cine-slide" id="cine-2">
+      <h2 class="cine-title">Vigi <br>University</h2>
+      <p class="cine-desc">“Shit ain't easy, but we make it look like it.” Washed, distressed, and printed with the Vigi graduate.</p>
+    </div>
+
+    <div class="cine-slide" id="cine-3">
+      <h2 class="cine-title">Sets for <br>the cold</h2>
+      <p class="cine-desc">Hoodie and sweatpant sets in Blackout and Heather Grey. Full set $125 — or $65 hoodie, $50 pants.</p>
+    </div>
+
+    <div class="cine-slide" id="cine-4">
+      <h2 class="cine-title">Catch <br>the drop.</h2>
+      <p class="cine-desc">Free shipping on orders over $60.</p>
+      <div class="cine-actions">
+        <a href="#lineup" class="cine-btn cine-btn-light">Shop the drop</a>
+        <a href="{{ url_for('shop') }}" class="cine-btn">Shop all</a>
+      </div>
+    </div>
+
+    <div class="cine-cursor-in" aria-hidden="true"></div>
+    <div class="cine-cursor-out" aria-hidden="true"></div>
   </div>
-  <a href="#store" class="intro-scroll" aria-label="Scroll to the store">
-    <span>SCROLL</span>
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
-  </a>
 </section>
 <div id="store"></div>
 {% endblock %}
