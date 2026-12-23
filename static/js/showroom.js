@@ -15,6 +15,16 @@
     const n = items.length;
     let sel = 0;
 
+    // Space the pieces by their real widths so neighbours never overlap.
+    const SCALE = [1, 0.56, 0.38];
+    function offset(a) {
+      const w = items[0].offsetWidth, gap = Math.max(18, w * 0.12);
+      let x = 0;
+      for (let k = 1; k <= Math.min(a, 3); k++) x += (SCALE[Math.min(k - 1, 2)] + SCALE[Math.min(k, 2)]) * w / 2 + gap;
+      return x;
+    }
+    window.addEventListener('resize', () => show(sel));
+
     function show(i) {
       sel = ((i % n) + n) % n;
       items.forEach((el, k) => {
@@ -23,7 +33,8 @@
         if (d < -n / 2) d += n;
         const a = Math.abs(d);
         el.style.setProperty('--d', d);
-        el.style.setProperty('--s', a === 0 ? 1 : a === 1 ? 0.58 : 0.4);
+        el.style.setProperty('--s', SCALE[Math.min(a, 2)]);
+        el.style.setProperty('--x', Math.sign(d) * offset(a) + 'px');
         el.style.opacity = a > 2 ? 0 : a === 2 ? 0.45 : 1;
         el.style.zIndex = 10 - a;
         el.classList.toggle('is-current', a === 0);

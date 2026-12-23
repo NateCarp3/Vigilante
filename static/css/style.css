@@ -498,3 +498,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 /* Selected states that used the border now use colour. */
 .thumb.active { border: 0; box-shadow: 0 0 0 2px var(--red); }
 .btn, .btn:hover, .btn:active, .round-btn, .round-btn:hover, .hero-card, .gallery-main { box-shadow: none; }
+
+/* Lineup: spaced by real width (set in showroom.js), with headwear sized in proportion. */
+.lineup-item { transform: translate(-50%, -50%) translateX(var(--x, 0px)) scale(var(--s)); }
+.lineup-headwear .lineup-float { transform: scale(.72); transform-origin: 50% 62%; }
+.lineup-headwear .lineup-float { animation: none; }
+.lineup-headwear .lineup-float img { animation: lineup-float 6s ease-in-out infinite; }
+.lineup-headwear .lineup-shadow { width: 46%; bottom: 8%; }
+@media (max-width: 760px) {
+  .lineup-item { width: 58vw; height: 58vw; }
+}
+.lineup-num { white-space: nowrap; flex: none; }

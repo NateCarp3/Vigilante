@@ -65,7 +65,7 @@
   </div>
   <div class="lineup-stage" data-lineup-stage>
     {% for p in lineup %}
-    <button type="button" class="lineup-item" data-i="{{ loop.index0 }}" aria-label="{{ p.name }} {{ p.color }}">
+    <button type="button" class="lineup-item lineup-{{ p.category }}" data-i="{{ loop.index0 }}" aria-label="{{ p.name }} {{ p.color }}">
       <span class="lineup-float" style="animation-delay: -{{ loop.index0 * 0.7 }}s">
         <img src="{{ url_for('static', filename='images/' ~ p.cutout) }}" alt="" {% if loop.index0 > 3 %}loading="lazy"{% endif %}>
       </span>

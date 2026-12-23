@@ -268,11 +268,17 @@ for _p in PRODUCTS:
     _p["gallery"] = [_p["image"]] + _p.get("gallery", [])
 
 # Floating carousel order
-LINEUP = ["star-zip-set-heather", "dreams-dont-die-tee", "lightning-snapback-brown", "call-1800-vigilante-zip-up",
-          "distressed-beanie-red", "vigi-angels-baby-tee", "vigilante-set-blackout", "vigi-network-dad-hat",
-          "hollywood-hills-layered-long-sleeve", "distressed-beanie-pink", "vigilance-necessary-zip-up",
-          "vigi-university-tee", "star-beanie-black", "vigi-network-long-sleeve", "vigilante-set-heather-grey",
-          "distressed-beanie-black"]
+LINEUP = [
+    # Sets
+    "star-zip-set-heather", "vigilante-set-blackout", "vigilante-set-heather-grey",
+    # Hoodies
+    "call-1800-vigilante-zip-up", "vigilance-necessary-zip-up",
+    # Tees
+    "dreams-dont-die-tee", "hollywood-hills-layered-long-sleeve", "vigi-angels-baby-tee",
+    "vigi-university-tee", "vigi-network-long-sleeve",
+    # Headwear
+    "lightning-snapback-brown", "vigi-network-dad-hat", "star-beanie-black",
+    "distressed-beanie-black", "distressed-beanie-red", "distressed-beanie-pink"]
 
 # Colorway section: background, giant-word and text colors for each colorway
 COLORWAYS = [
