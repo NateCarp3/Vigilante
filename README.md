@@ -59,11 +59,3 @@ Vigilante red to steel, and four text slides reveal letter by letter. Then the s
 - `static/images/logos/mascot.svg` is the logo outline the 3D mascot is made from.
 - "Skip intro" jumps straight to the store. Devices without 3D get the flat logo instead.
 
-## Holo cards (product pictures)
-
-Every product is shown printed on a holographic foil card (WebGL2, no libraries).
-
-- Engine source: `holo-src/` (ported verbatim from the holo card prompt), plus `holo-src/src/vigi-holo.ts`, which puts the product's cut-out photo on the card. Build: `cd holo-src && npm install && npm run build` → `static/js/holo.js`.
-- Product page: a live card that tilts toward the cursor (or the phone's motion). Clicking a thumbnail prints that photo on the card.
-- Shop grid and lineup: still images of the cards in `static/images/holo/<slug>.webp`. A product without a still gets one drawn in the visitor's browser, so new products work right away; to pre-render them (faster pages), run `python tools/render_holo_stills.py` with the site running locally.
-- Card text comes from `card_text()` in `app.py` (name, color, description, price).

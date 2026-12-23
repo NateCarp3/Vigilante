@@ -453,19 +453,3 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .gallery-main img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
 
 
-/* ---- Holo cards (static/js/holo.js) ---- */
-.card-img { padding: 2%; }
-.card-img img.holo-still { filter: drop-shadow(0 14px 18px rgba(0,0,0,.22)); }
-.lineup-float img.holo-still { filter: drop-shadow(0 26px 30px rgba(0,0,0,.28)); }
-.gallery-main.holo-stage { position: relative; aspect-ratio: 1 / 1; background: #0b0b10; border-radius: 28px; overflow: hidden; padding: 0; cursor: grab; }
-.gallery-main.holo-stage .holo-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: none; animation: none; }
-.gallery-main.holo-stage .holo-fallback[src*="/cutouts/"] { inset: 12%; width: 76%; height: 76%; }
-@media (max-width: 760px) { .gallery-main.holo-stage { border-radius: 20px; } }
-
-/* The holo card stands on its own in the shop grids: no tile around it. */
-.card.card-holo { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
-.card.card-holo:hover { transform: none; box-shadow: none; }
-.card-holo .card-img { aspect-ratio: 4 / 5; padding: 0; overflow: visible; }
-.card-holo .card-img img { object-fit: cover; }
-.card-holo .card-body { border-top: 0; padding: 4px 4px 0; }
-.card-holo .badge { align-self: flex-start; }

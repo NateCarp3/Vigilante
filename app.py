@@ -1,5 +1,4 @@
 import os
-import re
 
 import stripe
 from flask import Flask, render_template, abort, request, jsonify, url_for, send_from_directory
@@ -268,29 +267,6 @@ for _p in PRODUCTS:
     _p["image"] = _p["cutout"] = "cutouts/" + _p["image"].rsplit(".", 1)[0] + ".webp"
     _p["gallery"] = [_p["image"]] + _p.get("gallery", [])
 
-# Holo cards: every product is shown printed on a holographic foil card (static/js/holo.js).
-# A pre-rendered still lives at static/images/holo/<slug>.webp; without one, the browser
-# draws the card itself from the cut-out.
-_HOLO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "images", "holo")
-
-
-def card_text(p):
-    """What the product's holo card says."""
-    sub = re.sub(r"\s*\[[^\]]*\]", "", p.get("description", "")).strip()
-    price = p["price"]
-    return {
-        "title": p["name"],
-        "eyebrow": f"Vigilante · {p['color']}",
-        "subtitle": sub,
-        "number": f"${price:,.0f}" if float(price).is_integer() else f"${price:,.2f}",
-    }
-
-
-for _p in PRODUCTS:
-    _p["card"] = card_text(_p)
-    _still = f"holo/{_p['slug']}.webp"
-    _p["holo"] = _still if os.path.exists(os.path.join(_HOLO_DIR, _p["slug"] + ".webp")) else None
-
 # Floating carousel order
 LINEUP = ["star-zip-set-heather", "dreams-dont-die-tee", "lightning-snapback-brown", "call-1800-vigilante-zip-up",
           "distressed-beanie-red", "vigi-angels-baby-tee", "vigilante-set-blackout", "vigi-network-dad-hat",
@@ -440,8 +416,7 @@ def _file_version(path):
 @app.context_processor
 def asset_versions():
     js = app.static_folder + "/js/"
-    return {"intro_version": _file_version(js + "intro.js"), "asset_v": _file_version(js + "showroom.js"),
-            "holo_v": _file_version(js + "holo.js")}
+    return {"intro_version": _file_version(js + "intro.js"), "asset_v": _file_version(js + "showroom.js")}
 
 
 @app.route("/intro.js")

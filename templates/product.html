@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "_holo.html" as holo %}
 {% block title %}{{ p.name }} “{{ p.color }}” — Vigilante{% endblock %}
 {% block content %}
 <div class="wrap product-page">
@@ -11,9 +10,7 @@
 
   <div class="pdp">
     <div class="gallery">
-      <div class="gallery-main holo-stage" data-holo-live {{ holo.attrs(p) }}>
-        <img class="holo-fallback" src="{{ url_for('static', filename='images/' ~ (p.holo or p.cutout)) }}" alt="{{ p.alt }}">
-      </div>
+      <div class="gallery-main"><img data-main src="{{ url_for('static', filename='images/' ~ p.image) }}" alt="{{ p.alt }}"></div>
       {% if p.gallery|length > 1 %}
       <div class="thumbs" data-thumbs>
         {% for g in p.gallery %}
@@ -99,8 +96,7 @@
 <script>
 document.querySelectorAll('[data-thumbs] .thumb').forEach(function (t) {
   t.addEventListener('click', function () {
-    // Print the chosen photo on the holo card.
-    document.querySelector('[data-holo-live]').dispatchEvent(new CustomEvent('holo:art', { detail: t.dataset.src }));
+    document.querySelector('[data-main]').src = t.dataset.src;
     document.querySelectorAll('[data-thumbs] .thumb').forEach(function (x) { x.classList.toggle('active', x === t); });
   });
 });
