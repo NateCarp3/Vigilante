@@ -128,14 +128,14 @@
     <a href="{{ url_for('shop', category='sets') }}" class="feature feature-dark">
       <img class="mini-logo" src="{{ url_for('static', filename='images/logos/logo-mascot-white.png') }}" alt="">
       <span class="feature-pair">
-        <span><img src="{{ url_for('static', filename='images/set-blackout.jpg') }}" alt="Blackout set"></span>
-        <span><img src="{{ url_for('static', filename='images/set-heather-grey.jpg') }}" alt="Heather grey set"></span>
+        <span><img src="{{ url_for('static', filename='images/cutouts/set-blackout.webp') }}" alt="Blackout set"></span>
+        <span><img src="{{ url_for('static', filename='images/cutouts/set-heather-grey.webp') }}" alt="Heather grey set"></span>
       </span>
       <span class="feature-title">SETS FOR THE COLD →</span>
     </a>
-    <a href="{{ url_for('product', slug='vigi-university-tee') }}" class="feature feature-light">
-      <span class="feature-img"><img src="{{ url_for('static', filename='images/tee-vigi-university.jpg') }}" alt="Vigi University tee"></span>
-      <span class="feature-title">VIGI UNIVERSITY →</span>
+    <a href="{{ url_for('product', slug='vigi-network-long-sleeve') }}" class="feature feature-light">
+      <span class="feature-img"><img src="{{ url_for('static', filename='images/cutouts/lookbook-vigi-network.webp') }}" alt="Model wearing the Vigi Network long sleeve" loading="lazy"></span>
+      <span class="feature-title">VIGI NETWORK →</span>
     </a>
   </div>
 </section>
@@ -174,7 +174,7 @@
       <div class="cw-info" data-g="{{ g.key }}" data-i="{{ loop.index0 }}">
         <span class="cw-product">{{ c.name | upper }}</span>
         <span class="cw-color">{{ c.color | upper }}</span>
-        <span class="cw-price">{% if c.options %}Full set {{ c.price | money }} · Hoodie {{ c.options[1].price | money }} · Pants {{ c.options[2].price | money }}{% else %}{{ c.price | money }}{% endif %}</span>
+        <span class="cw-price">{% if c.options %}Full set {{ c.price | money }} · {{ c.options[1].label.replace(' Only','') }} {{ c.options[1].price | money }} · Pants {{ c.options[2].price | money }}{% else %}{{ c.price | money }}{% endif %}</span>
       </div>
       {% endfor %}
     {% endfor %}

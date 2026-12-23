@@ -10,13 +10,14 @@
 
   <div class="pdp">
     <div class="gallery">
-      <div class="gallery-main"><img src="{{ url_for('static', filename='images/' ~ p.image) }}" alt="{{ p.alt }}"></div>
-      <div class="thumbs">
-        <div class="thumb active"><img src="{{ url_for('static', filename='images/' ~ p.image) }}" alt="Front view"></div>
-        <div class="thumb placeholder">[BACK PHOTO]</div>
-        <div class="thumb placeholder">[DETAIL PHOTO]</div>
-        <div class="thumb placeholder">[ON-MODEL PHOTO]</div>
+      <div class="gallery-main"><img data-main src="{{ url_for('static', filename='images/' ~ p.image) }}" alt="{{ p.alt }}"></div>
+      {% if p.gallery|length > 1 %}
+      <div class="thumbs" data-thumbs>
+        {% for g in p.gallery %}
+        <button type="button" class="thumb{{ ' active' if loop.first else '' }}" data-src="{{ url_for('static', filename='images/' ~ g) }}" aria-label="View {{ loop.index }}"><img src="{{ url_for('static', filename='images/' ~ g) }}" alt=""></button>
+        {% endfor %}
       </div>
+      {% endif %}
     </div>
 
     <div class="pdp-info" data-pdp
@@ -89,4 +90,15 @@
     </div>
   </section>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-thumbs] .thumb').forEach(function (t) {
+  t.addEventListener('click', function () {
+    document.querySelector('[data-main]').src = t.dataset.src;
+    document.querySelectorAll('[data-thumbs] .thumb').forEach(function (x) { x.classList.toggle('active', x === t); });
+  });
+});
+</script>
 {% endblock %}

@@ -30,8 +30,132 @@ SWEATSUIT_OPTIONS = [
     {"label": "Pants Only", "price": PRICES["sweatsuit_bottom"]},
 ]
 
-# Product catalog
+ZIP_SET_OPTIONS = [
+    {"label": "Full Set", "price": PRICES["sweatsuit"]},
+    {"label": "Zip-Up Only", "price": PRICES["sweatsuit_top"]},
+    {"label": "Pants Only", "price": PRICES["sweatsuit_bottom"]},
+]
+
+# Product catalog. "image" is the cut-out (no background) shown everywhere on the site;
+# "photo" is the regular photo sent to Stripe checkout; "gallery" adds extra views on the product page.
 PRODUCTS = [
+    {
+        "slug": "star-zip-set-heather",
+        "name": "Star Zip Set",
+        "color": "Heather Grey",
+        "category": "sets",
+        "price": PRICES["sweatsuit"],
+        "options": ZIP_SET_OPTIONS,
+        "image": "set-star-zip-heather.jpg",
+        "alt": "Heather grey Vigilante star zip-up hoodie and sweatpant set",
+        "badge": "New",
+        "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
+        "description": "Cropped zip-up hoodie and wide-leg sweatpants with the distressed blue star Vigilante "
+                       "print across the chest and down the leg. [ADD FABRIC + FIT]",
+    },
+    {
+        "slug": "vigilance-necessary-zip-up",
+        "name": "Vigilance Necessary Zip-Up",
+        "color": "Washed Grey",
+        "category": "hoodies",
+        "price": PRICES["zip_hoodie"],
+        "image": "zip-vigilance-necessary.jpg",
+        "alt": "Washed grey Vigilance Necessary zip-up hoodie",
+        "badge": "New",
+        "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
+        "description": "Garment-washed zip-up with the Vigilance Necessary varsity arch and Lady Liberty "
+                       "sunburst, repeated on the sleeve. [ADD FABRIC + WEIGHT]",
+    },
+    {
+        "slug": "call-1800-vigilante-zip-up",
+        "name": "1-800-Vigilante Zip-Up",
+        "color": "Washed Purple",
+        "category": "hoodies",
+        "price": PRICES["zip_hoodie"],
+        "image": "zip-1800-vigilante-purple.jpg",
+        "alt": "Distressed washed purple Call 1-800-Vigilante zip-up hoodie",
+        "badge": "New",
+        "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
+        "description": "Sun-faded purple zip-up with ripped detailing and the Call 1-800-Vigilante graphic. "
+                       "[ADD FABRIC + WEIGHT]",
+    },
+    {
+        "slug": "hollywood-hills-layered-long-sleeve",
+        "name": "Hollywood Hills Layered Long Sleeve",
+        "color": "Black / Cream",
+        "category": "tees",
+        "price": PRICES["tee"],
+        "image": "longsleeve-hollywood-hills.jpg",
+        "alt": "Black distressed Vigilante Hollywood Hills tee layered over a cream long sleeve",
+        "badge": "New",
+        "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
+        "description": "Distressed black tee with the Vigilante Hollywood Hills rider graphic, layered over "
+                       "cream long sleeves. [ADD FABRIC + WEIGHT]",
+    },
+    {
+        "slug": "vigi-network-long-sleeve",
+        "name": "Vigi Network Long Sleeve",
+        "color": "White",
+        "category": "tees",
+        "price": PRICES["tee"],
+        "image": "longsleeve-vigi-network-white.jpg",
+        "gallery": ["cutouts/lookbook-vigi-network.webp"],
+        "alt": "White cropped Vigi Network long sleeve with Beyond the Signal graphic",
+        "badge": "New",
+        "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
+        "description": "Cropped boxy long sleeve with raw hems and the Vigi Network — Beyond the Signal "
+                       "graphic. [ADD FABRIC + WEIGHT]",
+    },
+    {
+        "slug": "vigi-angels-baby-tee",
+        "name": "Vigi Angels Baby Tee",
+        "color": "White",
+        "category": "tees",
+        "price": PRICES["tee"],
+        "image": "tee-vigi-angels.jpg",
+        "alt": "White fitted Vigi Angels baby tee with cherub graphic",
+        "badge": "New",
+        "sizes": ["XS", "S", "M", "L", "XL"],
+        "description": "Fitted baby tee with the Vigi Angels cherub graphic. [ADD FABRIC + FIT]",
+    },
+    {
+        "slug": "vigi-network-dad-hat",
+        "name": "Vigi Network Dad Hat",
+        "color": "Black",
+        "category": "headwear",
+        "price": PRICES["hat"],
+        "image": "hat-vigi-network-black.jpg",
+        "gallery": ["cutouts/hat-vigi-network-black-side.webp"],
+        "alt": "Black Vigi Network dad hat",
+        "badge": "New",
+        "sizes": ["One Size"],
+        "description": "Unstructured black dad hat with the Vigi Network patch on the front and the V logo "
+                       "on the side. Adjustable strap.",
+    },
+    {
+        "slug": "lightning-snapback-brown",
+        "name": "Lightning Snapback",
+        "color": "Brown Suede",
+        "category": "headwear",
+        "price": PRICES["hat"],
+        "image": "hat-lightning-suede-brown.jpg",
+        "alt": "Brown suede snapback with red and yellow Vigilante lightning patch",
+        "badge": "New",
+        "sizes": ["One Size"],
+        "description": "Brown suede five-panel snapback with the embroidered Vigilante lightning and stars patch.",
+    },
+    {
+        "slug": "star-beanie-black",
+        "name": "Star Beanie",
+        "color": "Black",
+        "category": "headwear",
+        "price": PRICES["beanie"],
+        "image": "beanie-star-black.jpg",
+        "alt": "Black rib-knit beanie with blue star Vigilante patch",
+        "badge": "New",
+        "sizes": ["One Size"],
+        "description": "Slouchy rib-knit beanie with the blue star Vigilante patch.",
+    },
     {
         "slug": "dreams-dont-die-tee",
         "name": "Dreams Don't Die Tee",
@@ -136,13 +260,19 @@ PRODUCTS = [
 
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 
-# Cut-out photos (no background) used by the floating carousel and colorway section
+# Every product shows as a cut-out (no background) so it floats on the page.
+# The regular photo is kept for Stripe checkout.
 for _p in PRODUCTS:
-    _p["cutout"] = "cutouts/" + _p["image"].rsplit(".", 1)[0] + ".webp"
+    _p["photo"] = _p["image"]
+    _p["image"] = _p["cutout"] = "cutouts/" + _p["image"].rsplit(".", 1)[0] + ".webp"
+    _p["gallery"] = [_p["image"]] + _p.get("gallery", [])
 
 # Floating carousel order
-LINEUP = ["dreams-dont-die-tee", "vigilante-set-heather-grey", "distressed-beanie-red", "vigilante-set-blackout",
-          "distressed-beanie-pink", "vigi-university-tee", "distressed-beanie-black", "distressed-beanie-charcoal"]
+LINEUP = ["star-zip-set-heather", "dreams-dont-die-tee", "lightning-snapback-brown", "call-1800-vigilante-zip-up",
+          "distressed-beanie-red", "vigi-angels-baby-tee", "vigilante-set-blackout", "vigi-network-dad-hat",
+          "hollywood-hills-layered-long-sleeve", "distressed-beanie-pink", "vigilance-necessary-zip-up",
+          "vigi-university-tee", "star-beanie-black", "vigi-network-long-sleeve", "vigilante-set-heather-grey",
+          "distressed-beanie-black"]
 
 # Colorway section: background, giant-word and text colors for each colorway
 COLORWAYS = [
@@ -155,6 +285,15 @@ COLORWAYS = [
     ("set", "SWEATSUITS", [
         ("vigilante-set-blackout", {"word": "BLACKOUT", "bg": "#121212", "word_color": "#222222", "fg": "#FFFFFF"}),
         ("vigilante-set-heather-grey", {"word": "HEATHER", "bg": "#CDCDCB", "word_color": "#DDDDDB", "fg": "#111111"}),
+        ("star-zip-set-heather", {"word": "STAR", "bg": "#3B8FC4", "word_color": "#56A3D3", "fg": "#FFFFFF"}),
+    ]),
+    ("zip", "ZIP-UPS", [
+        ("vigilance-necessary-zip-up", {"word": "WASHED", "bg": "#B9B4AC", "word_color": "#C8C4BD", "fg": "#111111"}),
+        ("call-1800-vigilante-zip-up", {"word": "PURPLE", "bg": "#7A4FC9", "word_color": "#8D66D6", "fg": "#FFFFFF"}),
+    ]),
+    ("hat", "HATS", [
+        ("vigi-network-dad-hat", {"word": "NETWORK", "bg": "#F48FB1", "word_color": "#F8AECA", "fg": "#111111"}),
+        ("lightning-snapback-brown", {"word": "SUEDE", "bg": "#5A3A2A", "word_color": "#6B4936", "fg": "#FFFFFF"}),
     ]),
 ]
 
@@ -170,7 +309,7 @@ def money(value):
 def index():
     best = [BY_SLUG[s] for s in ("dreams-dont-die-tee", "vigilante-set-blackout",
                                  "distressed-beanie-black", "vigi-university-tee")]
-    new = [p for p in PRODUCTS if p["badge"] == "New"]
+    new = [p for p in PRODUCTS if p["badge"] == "New"][:8]
     lineup = [BY_SLUG[s] for s in LINEUP]
     colorways = [{"key": key, "label": label, "items": [dict(BY_SLUG[slug], **look) for slug, look in items]}
                  for key, label, items in COLORWAYS]
@@ -229,7 +368,7 @@ def create_checkout_session():
                 "product_data": {
                     "name": name,
                     "description": f"Size: {size}",
-                    "images": [url_for("static", filename="images/" + p["image"], _external=True)],
+                    "images": [url_for("static", filename="images/" + p["photo"], _external=True)],
                     "metadata": {"slug": p["slug"], "size": size, "option": option or ""},
                 },
             },
