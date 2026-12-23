@@ -15,7 +15,9 @@ if (root) start();
 
 function start() {
   const stage = root.querySelector('.cine-stage');
-  const canvas = root.querySelector('.cine-canvas');
+  const canvas = root.querySelector('.cine-canvas:not(.cine-front)');
+  const frontCanvas = root.querySelector('.cine-front');
+  const fibersEl = root.querySelector('.cine-fibers');
   const fallback = root.querySelector('.cine-fallback');
   const slides = Array.from(root.querySelectorAll('.cine-slide'));
   const fills = Array.from(root.querySelectorAll('.cine-dash-fill'));
@@ -191,12 +193,52 @@ function start() {
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 2.2;
 
+  // The mascot draws on a transparent canvas in front, so the Ghost Fibers layer can sit between
+  // it and the red waves behind. If that second canvas can't start, everything draws on one canvas.
+  let front = null;
+  if (frontCanvas && fibersEl && window.GhostFibers) {
+    try {
+      front = new WebGLRenderer({ canvas: frontCanvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+    } catch (e) { front = null; }
+  }
+  if (front) {
+    front.setPixelRatio(renderer.getPixelRatio());
+    front.setSize(sizes.w, sizes.h, false);
+    front.setClearColor(0x000000, 0);
+    front.outputColorSpace = SRGBColorSpace;
+    front.toneMapping = ACESFilmicToneMapping;
+    front.toneMappingExposure = 2.2;
+    window.GhostFibers.mount(fibersEl, {
+      glowColor: '#ff4d55',
+      secondaryColor: '#ffab8f',
+      lineColor: '#ffffff',
+      gradient: 'depth',
+      speed: 0.5,
+      scale: 1,
+      rotation: 18,
+      threads: mobile() ? 48 : 72,
+      density: mobile() ? 0.7 : 1,
+      particles: 0.5,
+      sparkle: 0.5,
+      glow: 1,
+      brightness: 1.5,
+      vignette: 0.3,
+      grain: 0.06,
+      dpr: mobile() ? 1.25 : undefined
+    });
+  } else if (frontCanvas) {
+    frontCanvas.remove();
+  }
+
   const scene = new Scene();
   scene.background = new Color('#000000');
   scene.fog = new FogExp2('#000000', 0.01);
   const camera = new PerspectiveCamera(50, sizes.w / sizes.h, 0.1, 100);
   camera.position.set(0, 0.2, 3.0);
   scene.add(camera);
+  // the mascot and its lights live in their own scene when there is a front canvas
+  const fgScene = front ? new Scene() : scene;
+  if (front) fgScene.fog = scene.fog;
 
   // liquid-metal wave background (child of the camera so it always fills the view)
   const uniforms = {
@@ -239,10 +281,10 @@ function start() {
   bg.position.set(0, 0, -8); bg.renderOrder = -10; camera.add(bg);
 
   // chiaroscuro lighting
-  scene.add(new AmbientLight('#ffffff', 0.1));
-  const key = new SpotLight('#ffffff', 18.0); key.position.set(4, 6, 3); key.angle = Math.PI / 4; key.penumbra = 0.9; key.decay = 0; scene.add(key);
-  const rim = new DirectionalLight('#ffe3e3', 10.0); rim.position.set(-5, 3, -4); scene.add(rim);
-  const fill = new DirectionalLight('#fff3e6', 0.8); fill.position.set(-2, -4, 2); scene.add(fill);
+  fgScene.add(new AmbientLight('#ffffff', 0.1));
+  const key = new SpotLight('#ffffff', 18.0); key.position.set(4, 6, 3); key.angle = Math.PI / 4; key.penumbra = 0.9; key.decay = 0; fgScene.add(key);
+  const rim = new DirectionalLight('#ffe3e3', 10.0); rim.position.set(-5, 3, -4); fgScene.add(rim);
+  const fill = new DirectionalLight('#fff3e6', 0.8); fill.position.set(-2, -4, 2); fgScene.add(fill);
 
   // forge sparks
   const sparkCount = reduced ? 0 : (mobile() ? 260 : 450);
@@ -271,7 +313,7 @@ function start() {
   }
 
   // the mascot, extruded from the logo outline into a thick metal sculpture
-  const pivot = new Group(); scene.add(pivot);
+  const pivot = new Group(); fgScene.add(pivot);
   let ready = false;
   new SVGLoader().load(root.dataset.svg, (data) => {
     const body = new MeshStandardMaterial({ color: 0x9b1016, roughness: 0.42, metalness: 0.92 });
@@ -312,6 +354,7 @@ function start() {
     sizes.w = stage.clientWidth; sizes.h = stage.clientHeight;
     camera.aspect = sizes.w / sizes.h; camera.updateProjectionMatrix();
     renderer.setSize(sizes.w, sizes.h, false);
+    if (front) front.setSize(sizes.w, sizes.h, false);
     uniforms.uResolution.value.set(sizes.w * renderer.getPixelRatio(), sizes.h * renderer.getPixelRatio());
   };
   window.addEventListener('resize', resize);
@@ -371,5 +414,6 @@ function start() {
     uniforms.uScroll.value = cur;
     updateOverlay(p);   // text follows the real scroll position; the camera glides behind it
     renderer.render(scene, camera);
+    if (front) front.render(fgScene, camera);
   })();
 }

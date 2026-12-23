@@ -10,6 +10,8 @@
          data-svg="{{ url_for('static', filename='images/logos/mascot.svg') }}">
   <div class="cine-stage">
     <canvas class="cine-canvas" aria-hidden="true"></canvas>
+    <div class="cine-fibers" aria-hidden="true"></div>
+    <canvas class="cine-canvas cine-front" aria-hidden="true"></canvas>
     <img class="cine-fallback" src="{{ url_for('static', filename='images/logos/logo-mascot-white.png') }}" alt="">
 
     <div class="cine-hline" aria-hidden="true"></div>
@@ -48,6 +50,7 @@
 {% endblock %}
 
 {% block scripts %}
+  <script src="{{ url_for('static', filename='js/ghost-fibers.js', v=fibers_v) }}" defer></script>
   <script src="{{ url_for('intro_js', v=intro_version) }}" defer></script>
   <script src="{{ url_for('static', filename='js/showroom.js', v=asset_v) }}" defer></script>
 {% endblock %}

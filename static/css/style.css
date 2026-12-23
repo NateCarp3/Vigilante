@@ -454,3 +454,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 
 
+
+/* Ghost Fibers (React Bits) between the intro's red waves and the mascot */
+.cine-fibers { position: absolute; inset: 0; pointer-events: none; }
+.ghost-fibers-container { overflow: hidden; }
+.ghost-fibers-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.cine-front { pointer-events: none; }
+.cine.cine-flat .cine-fibers, .cine.cine-flat .cine-front { display: none; }
