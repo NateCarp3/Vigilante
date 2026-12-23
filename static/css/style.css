@@ -490,3 +490,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 
 /* The header's cart button: no shadow. */
 .cart-btn, .cart-btn:hover { box-shadow: none; }
+
+/* No black borders anywhere in the store (the intro keeps its own thin lines). */
+:root { --line: 0 solid transparent; }
+.badge { border: 0; }
+@media (max-width: 760px) { .nav-mobile { border-top: 0; } }
+/* Selected states that used the border now use colour. */
+.thumb.active { border: 0; box-shadow: 0 0 0 2px var(--red); }
+.btn, .btn:hover, .btn:active, .round-btn, .round-btn:hover, .hero-card, .gallery-main { box-shadow: none; }
