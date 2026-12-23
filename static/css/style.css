@@ -474,16 +474,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .card-img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(0,0,0,.14)); }
 .card:hover .card-img img { transform: translateY(-6px) scale(1.03); filter: drop-shadow(0 22px 22px rgba(0,0,0,.18)); }
 .card-body { display: flex; flex-direction: column; justify-content: flex-start; flex: none; gap: 3px; padding: 0 4px; border: 0; }
-.card-name { font-size: 15px; font-weight: 700; line-height: 1.3; text-decoration: none; }
-.card-color { font-size: 13px; color: var(--muted); }
-.card-price { margin-top: 2px; font-size: 15px; font-weight: 800; color: var(--red); }
+.card-name { font-size: 18px; font-weight: 700; line-height: 1.3; text-decoration: none; }
+.card-color { font-size: 15px; color: var(--muted); }
+.card-price { margin-top: 4px; font-size: 19px; font-weight: 800; color: var(--red); }
 .card .badge { top: 12px; left: 12px; border: 0; background: var(--ink); color: #fff; }
 .card .badge-new { background: var(--red); }
 @media (max-width: 760px) {
   .card, .card:hover { border: 0; border-radius: 0; box-shadow: none; gap: 10px; }
   .card-img { border-radius: 14px; padding: 8%; }
-  .card-name { font-size: 13px; }
-  .card-color { font-size: 12px; }
-  .card-price { font-size: 13px; }
+  .card-name { font-size: 15px; }
+  .card-color { font-size: 13px; }
+  .card-price { font-size: 16px; }
   .card .badge { top: 8px; left: 8px; }
 }
+
+/* The header's cart button: no shadow. */
+.cart-btn, .cart-btn:hover { box-shadow: none; }
