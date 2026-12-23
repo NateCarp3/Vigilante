@@ -268,9 +268,11 @@ function start() {
     const radius = (mobile() ? 6.4 : mid ? 5.9 : 5.0) - Math.sin(cur * Math.PI) * 0.5;
     target.set(radius * Math.sin(phi), y, radius * Math.cos(phi));
     camera.position.lerp(target, reduced ? 1 : 0.06);
-    // first screen: frame the mascot to the right so the headline has room on the left
-    const ease = (Math.cos(Math.min(1, cur / 0.28) * Math.PI) + 1) * 0.5;
-    lookAt.set(mobile() ? 0 : (mid ? -0.75 : -1.0) * ease, mobile() ? -0.8 * ease - 0.1 : (mid ? -0.45 * ease - 0.15 : -0.15), 0);
+        // keep the mascot clear of the text the whole way: right side on desktop, upper half on phones
+    // the offset is measured along the camera's own left-right axis, so it holds at every angle of the orbit
+    const off = mobile() ? 0 : (mid ? 1.15 : 1.3);
+    const ang = Math.atan2(camera.position.x, camera.position.z);
+    lookAt.set(-Math.cos(ang) * off, mobile() ? -0.9 : -0.15, Math.sin(ang) * off);
     camera.lookAt(lookAt);
 
     uniforms.uTime.value = clock.elapsedTime;
