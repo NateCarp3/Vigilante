@@ -69,8 +69,8 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('intro_js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/showroom.js') }}" defer></script>
+  <script src="{{ url_for('intro_js', v=intro_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/showroom.js', v=asset_v) }}" defer></script>
 {% endblock %}
 
 {% block content %}

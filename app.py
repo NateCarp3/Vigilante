@@ -266,6 +266,20 @@ def create_checkout_session():
     return jsonify(url=session.url)
 
 
+def _file_version(path):
+    """Short version string from a file's modified time, so browsers fetch the new copy after each update."""
+    try:
+        return str(int(os.path.getmtime(path)))
+    except OSError:
+        return "0"
+
+
+@app.context_processor
+def asset_versions():
+    js = app.static_folder + "/js/"
+    return {"intro_version": _file_version(js + "intro.js"), "asset_v": _file_version(js + "showroom.js")}
+
+
 @app.route("/intro.js")
 def intro_js():
     """The 3D intro script. Sends the pre-compressed copy (about 4x smaller) when the browser accepts it."""
